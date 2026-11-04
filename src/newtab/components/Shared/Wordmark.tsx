@@ -11,7 +11,8 @@ export function Wordmark({ className }: { className?: string }) {
       role="img"
       aria-label="Bookmrk"
       className={cn('inline-flex select-none items-baseline font-bold leading-none tracking-[-0.04em]', className)}
-      style={{ fontFamily: 'var(--font-geist)', color: 'var(--text)' }}
+      // --wordmark-ink lets a theme pin the brand colour (Glass sets black).
+      style={{ fontFamily: 'var(--font-geist)', color: 'var(--wordmark-ink, var(--text))', textShadow: 'none' }}
     >
       <span aria-hidden="true">bookm</span>
       {/* --focus, not --accent: it is the token every theme keeps legible on
