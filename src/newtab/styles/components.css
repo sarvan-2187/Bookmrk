@@ -278,10 +278,11 @@
 .glass .ui-select option { background-color: var(--surface); color: var(--text); }
 
 /* Sidebar pin tiles: a quiet wash so a row of favicons reads as one grid,
- * brightening under the pointer. Tall enough for a 44px tap target. */
+ * brightening under the pointer. 36px: compact for a pointer-driven new tab,
+ * still well past the 24px WCAG 2.2 target minimum. */
 .ui-pin {
   display: flex;
-  height: 2.75rem;
+  height: 2.25rem;
   align-items: center;
   justify-content: center;
   border: 0;

@@ -18,7 +18,7 @@ function SidebarPins() {
   return (
     <section aria-label="Pinned" className="mb-5 px-3">
       {pinned.length ? (
-        <div className="grid grid-cols-3 gap-1.5">
+        <div className="grid grid-cols-4 gap-1">
           {pinned.map((bookmark) => <SidebarPin key={bookmark.id} bookmark={bookmark} />)}
         </div>
       ) : (
@@ -55,8 +55,8 @@ function SidebarPin({ bookmark }: { bookmark: Bookmark }) {
           url={bookmark.url}
           isDark={isDark}
           isNeoBrutalistMode={data?.settings?.themeMode === 'neobrutalist'}
-          className="h-5 w-5 rounded-[30%] text-[10px]"
-          imageClassName="h-5 w-5"
+          className="h-4 w-4 rounded-[30%] text-[9px]"
+          imageClassName="h-4 w-4"
         />
       </button>
 
