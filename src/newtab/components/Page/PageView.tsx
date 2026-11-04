@@ -39,14 +39,14 @@ function CanvasLane({ columnIndex, onAddBoard, children }: CanvasLaneProps) {
   return (
     <div
       ref={setNodeRef}
-      className="group/lane min-h-[calc(100vh-10rem)] rounded-3xl border-0 shadow-none bg-transparent p-2 transition-all"
+      className="group/lane min-h-[calc(100vh-10rem)] rounded-surface border-0 shadow-none bg-transparent p-2 transition-all"
       style={isOver ? { boxShadow: 'var(--shadow-inset)' } : undefined}
     >
       {children}
       <button
         type="button"
         onClick={() => onAddBoard(columnIndex)}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl border px-4 py-4 text-sm font-semibold transition-all duration-200 opacity-0 pointer-events-none translate-y-1 group-hover/lane:opacity-100 group-hover/lane:pointer-events-auto group-hover/lane:translate-y-0 hover:opacity-90 [border-width:var(--border-width)]"
+        className="mt-3 flex w-full items-center justify-center gap-2 rounded-control border px-4 py-4 text-sm font-semibold transition-all duration-200 opacity-0 pointer-events-none translate-y-1 group-hover/lane:opacity-100 group-hover/lane:pointer-events-auto group-hover/lane:translate-y-0 hover:opacity-90 [border-width:var(--border-width)]"
         style={{ borderColor: 'var(--border)', color: 'var(--text-muted)', backgroundColor: 'var(--surface-raised)', boxShadow: 'var(--shadow-raised)' }}
       >
         <Plus className="h-4 w-4" />

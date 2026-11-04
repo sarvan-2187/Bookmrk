@@ -64,7 +64,7 @@ export function QuickSaveModal() {
   };
 
   return (
-    <Modal isOpen={quickSaveOpen} onClose={closeQuickSave} titleId={titleId} className="rounded-xl shadow-2xl w-full max-w-md overflow-hidden border [border-width:var(--border-width)]">
+    <Modal isOpen={quickSaveOpen} onClose={closeQuickSave} titleId={titleId} className="w-full max-w-md overflow-hidden rounded-surface">
       <div className="px-5 py-4 ui-divider-b">
         <h3 id={titleId} className="font-medium text-lg" style={{ color: 'var(--text)' }}>Quick Save</h3>
         <p className="text-sm mt-1" style={{ color: 'var(--text-muted)' }}>Save the current tab to a board</p>
@@ -127,7 +127,7 @@ export function QuickSaveModal() {
           </button>
           <button
             type="submit"
-            className="px-4 py-2 text-sm font-medium rounded-md transition-colors hover:opacity-90"
+            className="px-4 py-2 text-sm font-medium rounded-control transition-colors hover:opacity-90"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
           >
             Save Bookmark

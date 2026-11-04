@@ -36,8 +36,8 @@ export function InputModal({ isOpen, title = 'Input', label = 'Name', placeholde
       isOpen={isOpen}
       onClose={onClose}
       titleId={titleId}
-      className="w-full max-w-md rounded-2xl overflow-hidden">
-      <div className="border-b px-5 py-4">
+      className="w-full max-w-md rounded-surface overflow-hidden">
+      <div className="ui-divider-b px-5 py-4">
         <h3 id={titleId} className="text-lg font-semibold" style={{ color: 'var(--text)' }}>{title}</h3>
       </div>
 

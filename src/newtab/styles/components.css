@@ -15,7 +15,7 @@
   justify-content: center;
   gap: 0.5rem;
   border: var(--border-width) solid transparent;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-control);
   font-weight: 500;
   font-size: 0.875rem;
   cursor: pointer;
@@ -59,7 +59,7 @@
   justify-content: center;
   padding: 0.375rem;
   border: 0;
-  border-radius: 0.375rem;
+  border-radius: var(--radius-control);
   background-color: transparent;
   color: var(--text-muted);
   cursor: pointer;
@@ -78,6 +78,79 @@
 .ui-icon-btn[aria-expanded='true'] {
   background-color: var(--accent);
   color: var(--accent-text);
+}
+
+/* ------------------------------ Navbar --------------------------------- */
+/* Page tabs sit in one recessed track; the current page is the only raised
+ * pill. Neutral on purpose: blue stays for actions, not location. */
+.ui-tab-track {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  overflow-x: auto;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.ui-page-tab {
+  flex: none;
+  max-width: 12rem;
+  height: 2rem;
+  padding: 0 0.875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.ui-page-tab:hover { color: var(--text); background-color: color-mix(in srgb, var(--text) 7%, transparent); }
+.ui-page-tab[aria-current='page'] {
+  color: var(--text);
+  font-weight: 600;
+  background-color: color-mix(in srgb, var(--text) 15%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 18%, transparent), 0 1px 2px rgba(0, 0, 0, 0.18);
+}
+.ui-page-tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  padding: 0;
+}
+
+.ui-search-pill {
+  display: inline-flex;
+  height: 2.25rem;
+  min-width: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.375rem 0 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--text-muted);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+@media (min-width: 640px) { .ui-search-pill { width: 13rem; } }
+.ui-search-pill:hover { color: var(--text); background-color: color-mix(in srgb, var(--text) 12%, transparent); }
+
+.ui-kbd {
+  min-width: 1.5rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-control);
+  background-color: color-mix(in srgb, var(--text) 9%, transparent);
+  color: var(--text-muted);
+  font: 500 0.6875rem/1.2 ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  text-align: center;
 }
 
 /* -------------------------------- Panel -------------------------------- */
@@ -109,10 +182,155 @@
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent), 0 20px 50px rgba(0, 0, 0, 0.35);
 }
 
+/* -------------------------------- Glass -------------------------------- */
+/* Reserved for the floating layer over a wallpaper: modals and the Zen search
+ * bar. Everything beneath stays matte, so glass is the one thing that reads as
+ * foreground. In Chromium, shared/glass.ts replaces this frost with rim
+ * refraction (inline backdrop-filter); this is the fallback elsewhere.
+ *
+ * Legibility comes from dimming the backdrop *inside* the filter
+ * (--glass-backdrop) before a light tint goes over it. That keeps text at
+ * 4.5:1 over a white sky or a black night photo while far more of the
+ * wallpaper's colour shows through than a heavy tint would allow. */
+.glass {
+  --glass-tint: rgba(255, 255, 255, 0.78);
+  --glass-backdrop: brightness(1.1);
+  --glass-rim: 0.9;
+  --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.3);
+  --text-muted: #52525b;
+  position: relative;
+  border: 0;
+  background-color: var(--glass-tint);
+  backdrop-filter: blur(16px) saturate(160%) var(--glass-backdrop);
+  box-shadow:
+    inset 0 0 24px rgba(255, 255, 255, calc(0.08 * var(--glass-rim))),
+    var(--glass-shadow);
+}
+[data-color-mode='dark'] .glass {
+  --glass-tint: rgba(14, 14, 18, 0.5);
+  --glass-backdrop: brightness(0.55);
+  --glass-rim: 0.6;
+  --text-muted: #c4c4cc;
+}
+/* The Glass theme: one material in every colour mode. Clear glass: the
+ * wallpaper keeps nearly its own brightness, a white tint and a top sheen
+ * make the pane, and frost plus a soft text shadow carry legibility.
+ * Trade-off (owner's call): over a very bright, flat patch of wallpaper,
+ * white text drops below WCAG 4.5:1; the shadow keeps it readable.
+ * Must come after the dark-mode rule above (same specificity, later wins). */
+[data-theme='glass'] .glass {
+  --glass-tint: rgba(255, 255, 255, 0.14);
+  --glass-backdrop: brightness(0.85);
+  --glass-rim: 1;
+  --text-muted: rgba(255, 255, 255, 0.82);
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 45%);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+/* Menus and popovers can't refract (they're tiny and short-lived), so they
+ * get the same material as a plain frost. */
+[data-theme='glass'] .ui-menu {
+  background-color: rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(28px) saturate(180%) brightness(0.8);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+}
+
+/* Modal scrim. Dims everywhere; over a wallpaper it also blurs the page so
+ * the dialog is the only sharp thing on screen. */
+.ui-modal-scrim { background-color: var(--overlay); }
+.ui-modal-scrim-glass {
+  background-color: rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(14px) saturate(130%);
+}
+@media (prefers-reduced-transparency: reduce) {
+  .ui-modal-scrim-glass { backdrop-filter: none; background-color: var(--overlay); }
+}
+
+/* Bookmark rows. A hairline outline everywhere except inside Glass, where a
+ * per-row white ring reads as a stack of borders; a soft fill groups the row
+ * instead and the pane's own rim is the only edge. */
+.ui-tile { border-color: var(--border); }
+/* Inside a glass card, rows behave like the Settings nav list: plain at rest,
+ * a soft wash only under the pointer or keyboard focus. Per-row fills or
+ * outlines turned each bookmark into its own bubble and fought the card. */
+.glass .ui-tile { border-color: transparent; background-color: transparent; }
+.glass .ui-tile:hover,
+.glass .ui-tile:focus-visible { background-color: color-mix(in srgb, var(--text) 10%, transparent); }
+
+/* Board cards in dark mode take the Settings panel's shade: the dark tint,
+ * a faint white wash over it (--surface-muted), and a deeper fallback frost.
+ * The Glass theme keeps its own clear sheen instead. */
+:root[data-color-mode='dark']:not([data-theme='glass']) .glass-card {
+  background-image: linear-gradient(var(--surface-muted), var(--surface-muted));
+  backdrop-filter: blur(28px) saturate(150%) var(--glass-backdrop);
+}
+
+/* Fields inside glass take a translucent wash of the text colour instead of
+ * the solid page colour, so a dropdown sits *in* the pane rather than being a
+ * black box punched through it. The open option list stays solid for
+ * legibility. */
+.glass :is(.ui-select, .ui-input, .ui-textarea) {
+  background-color: color-mix(in srgb, var(--text) 7%, transparent);
+  border-color: color-mix(in srgb, var(--text) 14%, transparent);
+}
+.glass :is(.ui-select, .ui-input, .ui-textarea):hover {
+  background-color: color-mix(in srgb, var(--text) 11%, transparent);
+}
+.glass .ui-select option { background-color: var(--surface); color: var(--text); }
+
+/* Sidebar pin tiles: a quiet wash so a row of favicons reads as one grid,
+ * brightening under the pointer. Tall enough for a 44px tap target. */
+.ui-pin {
+  display: flex;
+  height: 2.75rem;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--radius-control);
+  background-color: color-mix(in srgb, var(--text) 6%, transparent);
+  cursor: pointer;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+.ui-pin:hover { background-color: color-mix(in srgb, var(--text) 13%, transparent); }
+.ui-pin:active { transform: scale(0.96); }
+
+/* Resting surfaces (boards, bars) sit closer to the page than a modal. */
+.glass-flat { --glass-shadow: 0 8px 24px rgba(0, 0, 0, 0.16); }
+
+/* The identity motif: one light source at the top-left, catching the rim
+ * bright where it faces the light and again on the opposite corner. The ring
+ * never drops below a base hairline, so every edge reads as the same pane of
+ * glass instead of some sides having a rim and others none. A 1px gradient
+ * ring cut out with a mask, so it never covers content. */
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  /* Kept soft: a bright, hard ring read as a white outline, not lit glass. */
+  background: linear-gradient(135deg,
+    rgba(255, 255, 255, calc(0.42 * var(--glass-rim))) 0%,
+    rgba(255, 255, 255, calc(0.16 * var(--glass-rim))) 24%,
+    rgba(255, 255, 255, calc(0.08 * var(--glass-rim))) 45% 62%,
+    rgba(255, 255, 255, calc(0.14 * var(--glass-rim))) 82%,
+    rgba(255, 255, 255, calc(0.28 * var(--glass-rim))) 100%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .glass {
+    backdrop-filter: none !important;
+    --glass-tint: var(--surface);
+  }
+}
+
 /* -------------------------------- Menu --------------------------------- */
 .ui-menu {
   background-color: var(--surface);
-  backdrop-filter: var(--surface-blur);
   border: var(--border-width) solid var(--border-strong);
   border-radius: var(--radius);
   box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text) 8%, transparent), 0 10px 30px rgba(0, 0, 0, 0.22);
@@ -184,7 +402,7 @@
   width: 100%;
   padding: 0.5rem 0.75rem;
   border: var(--border-width) solid var(--border);
-  border-radius: 0.375rem;
+  border-radius: var(--radius-control);
   background-color: var(--surface);
   color: var(--text);
   outline: none;
@@ -223,4 +441,7 @@
 .ui-field-row { transition: box-shadow 150ms ease; }
 .ui-field-row:focus-within {
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus) 32%, transparent);
+}
+.glass.ui-field-row:focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--focus) 45%, transparent), 0 24px 60px rgba(0, 0, 0, 0.3);
 }

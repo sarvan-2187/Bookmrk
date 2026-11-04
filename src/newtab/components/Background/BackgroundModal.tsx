@@ -66,7 +66,7 @@ export function BackgroundModal({ isOpen, onClose }: BackgroundModalProps) {
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-2xl rounded-2xl overflow-hidden">
+    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-2xl rounded-surface overflow-hidden">
       <div className="px-6 py-4 ui-divider-b">
         <h3 id={titleId} className="text-lg font-semibold" style={{ color: 'var(--text)' }}>Backgrounds</h3>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>Provide an image URL or upload an image.</p>
@@ -86,7 +86,7 @@ export function BackgroundModal({ isOpen, onClose }: BackgroundModalProps) {
                     setBackground({ type: 'image', value: preset.full });
                     onClose();
                   }}
-                  className="aspect-square overflow-hidden rounded-lg border-2 transition-transform hover:scale-105"
+                  className="aspect-square overflow-hidden rounded-control border-2 transition-transform hover:scale-105"
                   style={{ borderColor: isSelected ? 'var(--accent)' : 'var(--border)' }}
                   title={preset.label}
                   aria-label={`Use "${preset.label}" background`}
@@ -125,16 +125,16 @@ export function BackgroundModal({ isOpen, onClose }: BackgroundModalProps) {
             <div className="flex-1 text-sm" style={{ color: 'var(--text-muted)' }}>{filePreview ? 'Ready to apply' : 'No file selected'}</div>
           </div>
           {filePreview && (
-            <div className="mt-3 rounded-md overflow-hidden border [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)' }}>
+            <div className="mt-3 rounded-control overflow-hidden border [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)' }}>
               <img src={filePreview} alt="Background preview" className="w-full max-h-48 object-cover" />
             </div>
           )}
         </div>
 
         <div className="pt-4 flex items-center gap-3 ui-divider-t">
-          <button onClick={() => { clearBackground(); onClose(); }} className="px-3 py-2 rounded-md text-sm hover:opacity-80" style={{ color: 'var(--danger)' }}>Clear Background</button>
+          <button onClick={() => { clearBackground(); onClose(); }} className="px-3 py-2 rounded-control text-sm hover:opacity-80" style={{ color: 'var(--danger)' }}>Clear Background</button>
           <div className="flex-1" />
-          <button onClick={onClose} className="px-3 py-2 rounded-md text-sm hover:opacity-80" style={{ color: 'var(--text-muted)' }}>Cancel</button>
+          <button onClick={onClose} className="px-3 py-2 rounded-control text-sm hover:opacity-80" style={{ color: 'var(--text-muted)' }}>Cancel</button>
         </div>
       </div>
     </Modal>

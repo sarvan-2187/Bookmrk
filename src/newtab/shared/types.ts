@@ -28,8 +28,8 @@ export type Page = {
   visibleBookmarksPerBoard?: number;
 };
 
-export type ThemeMode = 'discord' | 'simple' | 'neobrutalist' | 'neumorphism';
-export type FontFamily = 'plus-jakarta-sans' | 'satoshi' | 'google-sans' | 'electrolize' | 'dm-mono' | 'jetbrains-mono' | 'comic-sans' | 'space-grotesk';
+export type ThemeMode = 'glass' | 'discord' | 'simple' | 'neobrutalist' | 'neumorphism';
+export type FontFamily = 'plus-jakarta-sans' | 'satoshi' | 'google-sans' | 'electrolize' | 'dm-mono' | 'jetbrains-mono' | 'comic-sans' | 'space-grotesk' | 'geist';
 // 'system' follows prefers-color-scheme; 'light'/'dark' pin it explicitly.
 export type ColorMode = 'system' | 'light' | 'dark';
 // How pages are navigated. Deliberately independent of themeMode: a theme may
@@ -48,6 +48,8 @@ export type Settings = {
   // Unset => derived from themeMode for backward compatibility (see
   // resolveNavStyle). Once the user picks one it sticks across theme changes.
   navStyle?: NavStyle;
+  // Unset => shown. false hides the "bookmrk" wordmark in the navbar and sidebar.
+  showBranding?: boolean;
   // Hides boards/sidebar/toolbar and shows only pinned bookmarks.
   zenMode?: boolean;
   // Which engine Zen's search bar uses; remembered across tabs.

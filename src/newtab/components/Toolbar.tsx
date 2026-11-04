@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { EyeOff, PanelLeft, Plus, Search, Settings, Check, BookmarkPlus, HelpCircle, MoreHorizontal, Download, Upload, Image as ImageIcon, Files, Flower2 } from 'lucide-react';
 import { useStore } from '../store/useStore';
 import { PageSettingsModal } from './Page/PageSettingsModal';
-import { resolveNavStyle } from '../shared/utils';
+import { cn, resolveNavStyle } from '../shared/utils';
 import { promptNewPage } from '../shared/actions';
+import { useLiquidGlass, useWallpaperGlass } from '../shared/glass';
 import { IconButton } from './Shared/ui/IconButton';
 import { Menu, MenuItem } from './Shared/ui/Menu';
+import { Wordmark } from './Shared/Wordmark';
 
 type ToolbarProps = {
   onOpenSearch: () => void;
@@ -34,6 +36,9 @@ export function Toolbar({ onOpenSearch, onOpenShortcutsHelp, onOpenImportFilePic
   // Matches the board name importChromeBookmarks() actually creates (see store/useStore.ts).
   const isChromeImportBlocked = Boolean(data?.chromeBookmarksImported || data?.pages.some((page) => page.boards.some((board) => board.name === 'Imported')));
   const [settingsPageId, setSettingsPageId] = useState<string | null>(null);
+  const headerRef = useRef<HTMLElement | null>(null);
+  const glass = useWallpaperGlass();
+  useLiquidGlass(headerRef, glass, 8);
 
   const activePage = data?.pages.find((page) => page.id === activePageId);
   const settingsPage = data?.pages.find((page) => page.id === settingsPageId) || null;
@@ -62,63 +67,68 @@ export function Toolbar({ onOpenSearch, onOpenShortcutsHelp, onOpenImportFilePic
   };
 
   return (
+    // A floating bar inset from the window, not a full-bleed slab: the
+    // wallpaper runs around it, which is what makes it read as glass.
     <header
-      className="h-14 flex items-center px-4 justify-between shrink-0 z-20 gap-4 ui-divider-b"
-      style={{ backgroundColor: 'var(--surface-raised)', backdropFilter: 'var(--surface-blur)' }}
+      ref={headerRef}
+      className={cn(
+        // mx-8 = PageView's p-6 + each lane's p-2, so the bar's edges line up
+        // with the outer edges of the board grid below it.
+        'relative z-20 mx-8 mt-3 flex h-14 shrink-0 items-center justify-between gap-4 rounded-surface pl-3 pr-2',
+        glass ? 'glass glass-flat' : 'border [border-width:var(--border-width)]',
+      )}
+      style={glass ? undefined : { backgroundColor: 'var(--surface-raised)', boxShadow: 'var(--shadow-raised)' }}
     >
-      <div className={`flex min-w-0 items-center ${isTabsNav ? 'flex-1 gap-2 overflow-x-auto' : 'gap-4'}`}>
-        {!isTabsNav && (
-          <IconButton onClick={toggleSidebar} title="Toggle Sidebar (S)" aria-label="Toggle sidebar" className="shrink-0">
-            <PanelLeft className="w-5 h-5" />
-          </IconButton>
-        )}
-
-        {isTabsNav && data?.pages?.length ? (
-          <div className="flex min-w-0 items-center gap-2 overflow-x-auto py-1">
-            {/* Tabs switch pages only — per-page settings live in the Pages
-                menu, so the tab doesn't shift layout on hover any more. */}
-            {data.pages.map((page) => (
-              <button
-                key={page.id}
-                type="button"
-                onClick={() => setActivePage(page.id)}
-                className="shrink-0 inline-flex h-10 min-w-28 items-center justify-center rounded-xl border px-4 text-sm font-medium transition-colors [border-width:var(--border-width)]"
-                style={page.id === activePageId
-                  ? { borderColor: 'var(--border)', backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
-                  : { borderColor: 'var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text-muted)' }}
-                title={page.name}
-                aria-current={page.id === activePageId ? 'page' : undefined}
-              >
-                <span className="max-w-36 truncate">{page.name}</span>
-              </button>
-            ))}
-          </div>
+      <div className="flex min-w-0 flex-1 items-center gap-3">
+        {isTabsNav ? (
+          <>
+            {data?.settings?.showBranding !== false && <Wordmark className="shrink-0 pl-1 text-lg" />}
+            {data?.pages?.length ? (
+              // Tabs switch pages only; per-page settings live in the Pages menu.
+              <nav aria-label="Pages" className="ui-tab-track no-scrollbar">
+                {data.pages.map((page) => (
+                  <button
+                    key={page.id}
+                    type="button"
+                    onClick={() => setActivePage(page.id)}
+                    className="ui-page-tab"
+                    title={page.name}
+                    aria-current={page.id === activePageId ? 'page' : undefined}
+                  >
+                    {page.name}
+                  </button>
+                ))}
+                <button type="button" onClick={promptNewPage} className="ui-page-tab ui-page-tab-icon" title="New page" aria-label="New page">
+                  <Plus className="h-4 w-4" />
+                </button>
+              </nav>
+            ) : null}
+          </>
         ) : (
-          activePage && <h2 className="font-semibold text-lg truncate" style={{ color: 'var(--text)' }}>{activePage.name}</h2>
+          <>
+            <IconButton onClick={toggleSidebar} title="Toggle Sidebar (S)" aria-label="Toggle sidebar" className="shrink-0">
+              <PanelLeft className="w-5 h-5" />
+            </IconButton>
+            {activePage && <h2 className="truncate text-base font-semibold" style={{ color: 'var(--text)' }}>{activePage.name}</h2>}
+          </>
         )}
       </div>
 
-      <div className="flex shrink-0 items-center gap-2">
+      <div className="flex shrink-0 items-center gap-1">
         {/* Search is the most-used control, so it gets a label and its shortcut
             hint instead of looking like every other mute icon. */}
         <button
           type="button"
           onClick={onOpenSearch}
-          className="inline-flex h-9 items-center gap-2 rounded-full border pl-3 pr-2 text-sm transition-colors hover:opacity-90 [border-width:var(--border-width)]"
-          style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text-muted)' }}
+          className="ui-search-pill mr-1"
           title="Search bookmarks (/) or run a command (Ctrl+K)">
-          <Search className="w-4 h-4" />
-          <span className="hidden sm:inline">Search</span>
-          <kbd
-            className="ml-1 rounded px-1.5 py-0.5 text-[10px] font-mono"
-            style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}
-          >
-            /
-          </kbd>
+          <Search className="h-4 w-4 shrink-0" />
+          <span className="hidden flex-1 text-left sm:inline">Search</span>
+          <kbd className="ui-kbd">/</kbd>
         </button>
 
         <IconButton onClick={openQuickSave} title="Quick Save current tab" aria-label="Quick save current tab">
-          <Plus className="w-5 h-5" />
+          <BookmarkPlus className="w-5 h-5" />
         </IconButton>
 
         {/* Pages: switch to any page and reach its settings from one place, in

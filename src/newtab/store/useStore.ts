@@ -400,7 +400,7 @@ export const useStore = create<AppState>((set, get) => {
     if (!data) return;
     const pins = data.pinnedBookmarkIds ?? [];
     if (!pins.includes(bookmarkId) && pins.length >= MAX_PINS) {
-      toast.info(`Zen holds up to ${MAX_PINS} pins — unpin one first`);
+      toast.info(`Zen holds up to ${MAX_PINS} pins. Unpin one first`);
       return;
     }
     const newData = {

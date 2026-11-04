@@ -8,6 +8,7 @@ import { IconButton } from '../Shared/ui/IconButton';
 import { MenuItem } from '../Shared/ui/Menu';
 import { ContextMenu, useContextMenu } from '../Shared/ui/ContextMenu';
 import { buildResults } from '../Search/SearchModal';
+import { useLiquidGlass, useWallpaperGlass } from '../../shared/glass';
 
 type ZenViewProps = {
   isDark: boolean;
@@ -18,14 +19,20 @@ type ZenViewProps = {
  * to 20) pinned bookmarks as a centered grid. Pins are bookmark ids, so they're
  * resolved against every page here and silently skipped if the bookmark is gone.
  */
-export function ZenView({ isDark }: ZenViewProps) {
-  const { data, updateSettings } = useStore();
-
-  const pinned = useMemo(() => {
+/** Pinned bookmarks in pin order, shared by Zen and the sidebar's pin grid. */
+export function usePinnedBookmarks() {
+  const pages = useStore((s) => s.data?.pages);
+  const ids = useStore((s) => s.data?.pinnedBookmarkIds);
+  return useMemo(() => {
     const byId = new Map<string, Bookmark>();
-    data?.pages.forEach((page) => page.boards.forEach((board) => board.bookmarks.forEach((bm) => byId.set(bm.id, bm))));
-    return (data?.pinnedBookmarkIds ?? []).flatMap((id) => byId.get(id) ?? []).slice(0, MAX_PINS);
-  }, [data?.pages, data?.pinnedBookmarkIds]);
+    pages?.forEach((page) => page.boards.forEach((board) => board.bookmarks.forEach((bm) => byId.set(bm.id, bm))));
+    return (ids ?? []).flatMap((id) => byId.get(id) ?? []).slice(0, MAX_PINS);
+  }, [pages, ids]);
+}
+
+export function ZenView({ isDark }: ZenViewProps) {
+  const { updateSettings } = useStore();
+  const pinned = usePinnedBookmarks();
 
   const exitZen = () => updateSettings({ zenMode: false });
 
@@ -40,8 +47,8 @@ export function ZenView({ isDark }: ZenViewProps) {
           title="Exit Zen mode (Z)"
           aria-label="Exit Zen mode"
           className="rounded-full"
-          // Same glass as the search bar, so it stays findable on any wallpaper.
-          style={{ backgroundColor: 'var(--surface-raised)', backdropFilter: 'var(--surface-blur)', color: 'var(--text)' }}
+          // Matte like the rest of the chrome: the search bar is the one glass surface here.
+          style={{ backgroundColor: 'var(--surface-raised)', color: 'var(--text)' }}
         >
           <X className="h-5 w-5" />
         </IconButton>
@@ -54,12 +61,13 @@ export function ZenView({ isDark }: ZenViewProps) {
         <div className="grow-[8]" aria-hidden="true" />
         <ZenSearch />
         {pinned.length === 0 ? (
-          <div className="flex max-w-sm flex-col items-center gap-4 text-center" style={{ color: 'var(--text-muted)' }}>
-            <p className="text-sm">Nothing pinned yet. Right-click any bookmark and choose <span style={{ color: 'var(--text)' }}>Pin to Zen</span>.</p>
+          // Matte backing: bare text over a wallpaper vanished on bright photos.
+          <div className="flex max-w-sm flex-col items-center gap-4 rounded-surface px-6 py-5 text-center" style={{ color: 'var(--text-muted)', backgroundColor: 'var(--surface-raised)' }}>
+            <p className="text-sm">Nothing pinned yet. Right-click any bookmark and choose <span style={{ color: 'var(--text)' }}>Pin</span>.</p>
             <button
               type="button"
               onClick={exitZen}
-              className="rounded-xl px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90"
+              className="rounded-control px-4 py-2 text-sm font-medium transition-opacity hover:opacity-90"
               style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
             >
               Exit Zen
@@ -123,7 +131,10 @@ function ZenSearch() {
   const [query, setQuery] = useState('');
   const [activeIndex, setActiveIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement | null>(null);
+  const barRef = useRef<HTMLDivElement | null>(null);
   const listId = useId();
+  const glass = useWallpaperGlass();
+  useLiquidGlass(barRef, glass, 4);
 
   const showResults = mode === 'bookmarks' && query.trim() !== '';
   const results = useMemo(() => (showResults ? buildResults(data, query).slice(0, 8) : []), [showResults, data, query]);
@@ -153,8 +164,12 @@ function ZenSearch() {
   return (
     <form role="search" onSubmit={submit} className="relative mb-12 w-full max-w-2xl">
       <div
-        className="ui-field-row flex h-14 items-center gap-2 rounded-full border pl-1.5 pr-5 [border-width:var(--border-width)]"
-        style={{ backgroundColor: 'var(--surface-raised)', borderColor: 'var(--border)', backdropFilter: 'var(--surface-blur)' }}
+        ref={barRef}
+        className={cn(
+          'ui-field-row flex h-14 items-center gap-2 rounded-full pl-1.5 pr-5',
+          glass ? 'glass' : 'border [border-width:var(--border-width)]',
+        )}
+        style={glass ? undefined : { backgroundColor: 'var(--surface-raised)', borderColor: 'var(--border)' }}
       >
         <div className="flex shrink-0 gap-1 rounded-full p-1" style={{ backgroundColor: 'var(--surface-muted)' }} role="group" aria-label="Search mode">
           {SEARCH_MODES.map(({ value, label, icon: Icon }) => (
@@ -236,12 +251,12 @@ function ZenTile({ bookmark, isDark }: { bookmark: Bookmark; isDark: boolean }) 
         aria-haspopup="menu"
         title={bookmark.title}
         className={cn(
-          'group flex w-full flex-col items-center gap-2 rounded-2xl p-2 transition-all duration-200 hover:bg-[var(--surface-hover)]',
+          'group flex w-full flex-col items-center gap-2 rounded-control p-2 transition-all duration-200 hover:bg-[var(--surface-hover)]',
           blurMode && 'blur-sm opacity-70 hover:blur-none hover:opacity-100 focus-visible:blur-none focus-visible:opacity-100'
         )}
       >
         <span
-          className="flex h-14 w-14 items-center justify-center rounded-2xl border transition-transform group-hover:-translate-y-0.5 [border-width:var(--border-width)]"
+          className="flex h-14 w-14 items-center justify-center rounded-control border transition-transform group-hover:-translate-y-0.5 [border-width:var(--border-width)]"
           style={{ backgroundColor: 'var(--surface-raised)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-raised)' }}
         >
           <BookmarkFavicon

@@ -3,9 +3,10 @@ import { CSS } from '@dnd-kit/utilities';
 import { Board } from '../../shared/types';
 import { BookmarkTile } from '../Bookmark/BookmarkTile';
 import { Plus, Pencil, Rocket, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../shared/utils';
+import { useLiquidGlass, useWallpaperGlass } from '../../shared/glass';
 import { promptRenameBoard, summonBoard } from '../../shared/actions';
 import { AddBookmarkModal } from '../Bookmark/AddBookmarkModal';
 import { IconButton } from '../Shared/ui/IconButton';
@@ -47,13 +48,24 @@ export function BoardColumn({ board, pageId, isOverlay }: BoardColumnProps) {
     transition,
   };
 
+  // dnd-kit needs the node too, so both refs are fed from one callback.
+  const glassRef = useRef<HTMLDivElement | null>(null);
+  const setRefs = useCallback((node: HTMLDivElement | null) => { setNodeRef(node); glassRef.current = node; }, [setNodeRef]);
+  const glass = useWallpaperGlass();
+  // Heavier frost than bars: cards hold the most text, and a soft, creamy
+  // backdrop is what makes the dark glass read as smoked rather than murky.
+  useLiquidGlass(glassRef, glass, 14);
+
   return (
     <>
       <div
-        ref={setNodeRef}
-        style={{ ...style, backgroundColor: 'var(--surface-raised)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-raised)', borderRadius: 'var(--radius)', backdropFilter: 'var(--surface-blur)' }}
+        ref={setRefs}
+        style={glass
+          ? { ...style, borderRadius: 'var(--radius)' }
+          : { ...style, backgroundColor: 'var(--surface-raised)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-raised)', borderRadius: 'var(--radius)' }}
         className={cn(
-          'group/board w-full flex flex-col overflow-hidden border transition-all duration-200 [border-width:var(--border-width)]',
+          'group/board w-full flex flex-col overflow-hidden transition-[opacity,transform] duration-200',
+          glass ? 'glass glass-flat glass-card' : 'border [border-width:var(--border-width)]',
           isDragging && 'opacity-30',
           isOverlay && 'ring-2 shadow-2xl rotate-1'
         )}
@@ -75,7 +87,7 @@ export function BoardColumn({ board, pageId, isOverlay }: BoardColumnProps) {
             {board.accentColor && (
               <div className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: board.accentColor }} />
             )}
-            <h3 className="truncate font-bold text-base tracking-tight" style={{ color: 'var(--text)' }} title={board.name}>{truncatedName}</h3>
+            <h3 className="ui-board-title truncate font-bold text-base tracking-tight" style={{ color: 'var(--text)' }} title={board.name}>{truncatedName}</h3>
           </div>
           <div className="flex shrink-0 items-center gap-2">
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-widest border [border-width:var(--border-width)]" style={{ color: 'var(--text-muted)', backgroundColor: 'var(--surface-muted)', borderColor: 'var(--border)' }}>
@@ -111,7 +123,7 @@ export function BoardColumn({ board, pageId, isOverlay }: BoardColumnProps) {
               <button
                 type="button"
                 onClick={() => setExpanded(v => !v)}
-                className="w-full text-sm mt-2 py-2 rounded-md hover:opacity-90"
+                className="w-full text-sm mt-2 py-2 rounded-control hover:opacity-90"
                 style={{ color: 'var(--text)', backgroundColor: 'var(--surface-muted)' }}
               >
                 {expanded ? 'Show less' : `Show ${board.bookmarks.length - visibleCount} more`}
@@ -120,7 +132,7 @@ export function BoardColumn({ board, pageId, isOverlay }: BoardColumnProps) {
           )}
 
           {board.bookmarks.length === 0 && (
-            <div className="h-24 rounded-xl flex items-center justify-center text-xs font-medium" style={{ color: 'var(--text-muted)', backgroundColor: 'var(--surface-muted)' }}>
+            <div className="h-24 rounded-control flex items-center justify-center text-xs font-medium" style={{ color: 'var(--text-muted)', backgroundColor: 'var(--surface-muted)' }}>
               Drop bookmarks here
             </div>
           )}

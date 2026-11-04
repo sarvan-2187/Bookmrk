@@ -142,7 +142,7 @@ export class StorageAdapter {
 
           const candidate = data as Partial<BookmrkData>;
           if (!Array.isArray(candidate.pages)) {
-            reject(new Error('Missing or invalid "pages" array — this doesn\'t look like a Bookmrk export.'));
+            reject(new Error('Missing or invalid "pages" array: this doesn\'t look like a Bookmrk export.'));
             return;
           }
 

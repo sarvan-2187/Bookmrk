@@ -61,7 +61,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', layoutMode);
     document.documentElement.setAttribute('data-color-mode', isNeoBrutalistMode ? 'light' : isDark ? 'dark' : 'light');
-    document.documentElement.setAttribute('data-font-family', data?.settings?.fontFamily ?? 'plus-jakarta-sans');
+    document.documentElement.setAttribute('data-font-family', data?.settings?.fontFamily ?? 'geist');
   }, [layoutMode, isDark, isNeoBrutalistMode, data?.settings?.fontFamily]);
 
   useEffect(() => {
@@ -92,7 +92,7 @@ export default function App() {
         event.preventDefault();
         // Rather than dying silently in the tabs layout, say where to change it.
         if (resolveNavStyle(useStore.getState().data?.settings) === 'tabs') {
-          addToast('Sidebar is off in the Tabs layout — switch it in Settings → Appearance → Layout', 'info');
+          addToast('Sidebar is off in the Tabs layout. Switch it in Settings → Appearance → Layout', 'info');
           return;
         }
         toggleSidebar();
@@ -167,11 +167,19 @@ export default function App() {
   }
 
   const bg = data?.background || null;
-  const bgStyle = bg
-    ? bg.type === 'image'
-      ? { backgroundImage: `url("${bg.value}")` }
-      : { backgroundColor: bg.value }
-    : { backgroundColor: 'var(--surface)' };
+  const isGlassTheme = layoutMode === 'glass';
+  const bgStyle = bg?.type === 'image'
+    ? { backgroundImage: `url("${bg.value}")` }
+    : isGlassTheme
+      // Glass needs detail behind it to bend; without a wallpaper the theme
+      // paints its own backdrop over the chosen colour.
+      ? { backgroundColor: bg?.value ?? 'var(--surface)', backgroundImage: 'var(--page-art)' }
+      : bg
+        ? { backgroundColor: bg.value }
+        : { backgroundColor: 'var(--surface)' };
+  // Other themes dim the wallpaper to keep their translucent cards legible;
+  // Glass shows it at full strength and dims inside each glass surface instead.
+  const bgDim = isGlassTheme || bg?.type === 'color' ? '' : isDark ? 'opacity-70' : 'opacity-40';
 
   return (
     <div className="flex h-screen w-screen overflow-hidden relative" style={{ backgroundColor: 'var(--surface)', color: 'var(--text)' }}>
@@ -179,7 +187,7 @@ export default function App() {
       <div
         // Dimmed just enough to keep text on the translucent cards readable;
         // the image itself should still be clearly visible.
-        className={`absolute inset-0 z-0 ${bg && bg.type === 'color' ? '' : isDark ? 'opacity-70' : 'opacity-40'} bg-cover bg-center bg-no-repeat`}
+        className={`absolute inset-0 z-0 ${bgDim} bg-cover bg-center bg-no-repeat`}
         style={bgStyle}
       />
 
@@ -192,7 +200,7 @@ export default function App() {
         </div>
       ) : (<>
       {navStyle === 'sidebar' && activeSidebar && (
-        <div className="z-10 ui-divider-r" style={{ backgroundColor: 'var(--surface-raised)', backdropFilter: 'var(--surface-blur)' }}>
+        <div className="z-10 py-3 pl-3">
           <Sidebar />
         </div>
       )}

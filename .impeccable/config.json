@@ -1,0 +1,20 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-11-04T14:57:18.705Z",
+        "reason": "user confirmed: user explicitly asked to add Geist font support (2026-11-04)"
+      },
+      {
+        "rule": "overused-font",
+        "value": "plus jakarta sans",
+        "createdAt": "2026-11-04T15:05:38.872Z",
+        "reason": "assistant triage: default switched to Geist at the user's request; Plus Jakarta Sans only remains as one of the pre-existing user-selectable font options in Settings"
+      }
+    ]
+  }
+}

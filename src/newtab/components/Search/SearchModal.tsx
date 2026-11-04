@@ -4,6 +4,7 @@ import { BookmrkData } from '../../shared/types';
 import { useStore } from '../../store/useStore';
 import { buildCommands, type Command } from '../../shared/commands';
 import { Modal } from '../Shared/Modal';
+import { BookmarkFavicon } from '../Shared/BookmarkFavicon';
 
 type SearchResult = {
   pageId: string;
@@ -154,7 +155,7 @@ export function SearchModal({ isOpen, initialQuery = '', data, onClose, onOpenSh
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-2xl overflow-hidden rounded-2xl">
+    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-2xl overflow-hidden rounded-surface">
       <h2 id={titleId} className="sr-only">Search bookmarks or run a command</h2>
       <div className="ui-field-row flex items-center gap-3 px-5 py-4 ui-divider-b">
         {isCommandMode ? <Terminal className="h-5 w-5" style={{ color: 'var(--text-muted)' }} /> : <Search className="h-5 w-5" style={{ color: 'var(--text-muted)' }} />}
@@ -166,7 +167,7 @@ export function SearchModal({ isOpen, initialQuery = '', data, onClose, onOpenSh
           className="ui-input-bare"
           aria-label="Search bookmarks or type > for a command"
         />
-        <span className="rounded-md border px-2 py-1 text-[11px] uppercase tracking-wider [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}>
+        <span className="rounded-control border px-2 py-1 text-[11px] uppercase tracking-wider [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}>
           {isCommandMode ? '>' : '/'}
         </span>
       </div>
@@ -199,7 +200,7 @@ export function SearchModal({ isOpen, initialQuery = '', data, onClose, onOpenSh
                   type="button"
                   onMouseEnter={() => setActiveIndex(index)}
                   onClick={() => { command.run(); onClose(); }}
-                  className="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors [border-width:var(--border-width)]"
+                  className="flex w-full items-center gap-3 rounded-control border px-4 py-3 text-left transition-colors [border-width:var(--border-width)]"
                   style={index === activeIndex ? { borderColor: 'var(--border)', backgroundColor: 'var(--surface-muted)' } : { borderColor: 'transparent', backgroundColor: 'transparent' }}
                 >
                   <Terminal className="h-4 w-4 shrink-0" style={{ color: 'var(--text-muted)' }} />
@@ -226,15 +227,16 @@ export function SearchModal({ isOpen, initialQuery = '', data, onClose, onOpenSh
                     window.open(result.url, openInNewTab ? '_blank' : '_self', 'noopener,noreferrer');
                     onClose();
                   }}
-                  className="flex w-full items-center gap-3 rounded-xl border px-4 py-3 text-left transition-colors [border-width:var(--border-width)]"
+                  className="flex w-full items-center gap-3 rounded-control border px-4 py-3 text-left transition-colors [border-width:var(--border-width)]"
                   style={isActive ? { borderColor: 'var(--border)', backgroundColor: 'var(--surface-muted)' } : { borderColor: 'transparent', backgroundColor: 'transparent' }}
                 >
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg border [border-width:var(--border-width)]" style={{ backgroundColor: 'var(--surface-muted)' }}>
-                    {result.favicon ? (
-                      <img src={result.favicon} alt="" className="h-4 w-4 object-contain" />
-                    ) : (
-                      <div className="h-4 w-4 rounded-sm" style={{ backgroundColor: 'var(--text-muted)', opacity: 0.4 }} />
-                    )}
+                  <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-control border [border-width:var(--border-width)]" style={{ backgroundColor: 'var(--surface-muted)' }}>
+                    <BookmarkFavicon
+                      favicon={result.favicon}
+                      title={result.title}
+                      url={result.url}
+                      isDark={document.documentElement.dataset.colorMode === 'dark'}
+                    />
                   </div>
 
                   <div className="min-w-0 flex-1">

@@ -26,7 +26,7 @@ export function ShortcutsHelpModal({ isOpen, onClose }: ShortcutsHelpModalProps)
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-md overflow-hidden rounded-2xl">
+    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-md overflow-hidden rounded-surface">
       <div className="px-5 py-4 ui-divider-b">
         <h3 id={titleId} className="text-lg font-semibold" style={{ color: 'var(--text)' }}>Keyboard shortcuts</h3>
       </div>
@@ -34,7 +34,7 @@ export function ShortcutsHelpModal({ isOpen, onClose }: ShortcutsHelpModalProps)
         {SHORTCUTS.map((shortcut) => (
           <li key={shortcut.keys} className="flex items-center justify-between gap-4 text-sm">
             <span style={{ color: 'var(--text-muted)' }}>{shortcut.description}</span>
-            <kbd className="rounded-md border px-2 py-1 text-xs font-mono [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-muted)', color: 'var(--text)' }}>
+            <kbd className="rounded-control border px-2 py-1 text-xs font-mono [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-muted)', color: 'var(--text)' }}>
               {shortcut.keys}
             </kbd>
           </li>
@@ -44,7 +44,7 @@ export function ShortcutsHelpModal({ isOpen, onClose }: ShortcutsHelpModalProps)
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md px-4 py-2 text-sm font-medium transition-colors hover:opacity-80"
+          className="rounded-control px-4 py-2 text-sm font-medium transition-colors hover:opacity-80"
           style={{ color: 'var(--text-muted)' }}
         >
           Close

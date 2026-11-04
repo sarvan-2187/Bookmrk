@@ -1,7 +1,8 @@
 import { useEffect, useRef, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { useStore } from '../../store/useStore';
-import { cn, getModalBackgroundStyle, isNeoBrutalistTheme } from '../../shared/utils';
+import { cn } from '../../shared/utils';
+import { useLiquidGlass, useWallpaperGlass } from '../../shared/glass';
 
 const FOCUSABLE_SELECTOR =
   'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -23,11 +24,10 @@ type ModalProps = {
 // of re-implementing backdrop/focus handling per component.
 export function Modal({ isOpen, onClose, titleId, children, className, disableBackdropClose }: ModalProps) {
   const { data } = useStore();
-  const isDark = typeof window !== 'undefined' && window.matchMedia?.('(prefers-color-scheme: dark)').matches;
-  const bgIsImage = data?.background?.type === 'image';
-  const isNeoBrutalistMode = isNeoBrutalistTheme(data ?? undefined);
+  const glass = useWallpaperGlass();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const previouslyFocused = useRef<HTMLElement | null>(null);
+  useLiquidGlass(dialogRef, isOpen && glass);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -70,32 +70,35 @@ export function Modal({ isOpen, onClose, titleId, children, className, disableBa
 
   if (!isOpen) return null;
 
-  // Glassmorphism only when the user set a background image (data-driven, so it
-  // still needs a condition); otherwise the theme's own --overlay tint, with no
-  // per-theme branching in the component.
-  const backdropStyle = bgIsImage && !isNeoBrutalistMode
-    ? { backgroundColor: 'rgba(0, 0, 0, 0.3)', backdropFilter: 'blur(10px)' }
-    : { backgroundColor: 'var(--overlay)' };
+  const dialogBackground = glass
+    ? undefined // .glass owns it
+    : data?.background?.type === 'color' && data.background.value
+      ? data.background.value
+      : 'var(--surface)';
 
   return createPortal(
     <div
       className="fixed inset-0 z-60 flex items-center justify-center p-4"
-      style={backdropStyle}
       onMouseDown={(event) => {
         if (!disableBackdropClose && event.target === event.currentTarget) onClose();
       }}
     >
+      {/* The page blur is a sibling layer, never the dialog's parent: a parent
+          with backdrop-filter becomes a backdrop root, and the dialog's glass
+          would then have nothing behind it to refract. Clicks pass through to
+          the root's close handler via pointer-events-none. */}
+      <div
+        aria-hidden="true"
+        className={cn('ui-modal-scrim pointer-events-none absolute inset-0', glass && 'ui-modal-scrim-glass')}
+      />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className={cn('ui-surface', className ?? 'w-full max-w-md rounded-2xl overflow-hidden')}
-        style={{
-          backgroundColor: getModalBackgroundStyle(data ?? undefined, isDark).backgroundColor,
-          color: 'var(--text)',
-        }}
+        className={cn('relative', glass ? 'glass' : 'ui-surface', className ?? 'w-full max-w-md rounded-surface overflow-hidden')}
+        style={{ backgroundColor: dialogBackground, color: 'var(--text)' }}
         onMouseDown={(event) => event.stopPropagation()}
       >
         {children}

@@ -22,7 +22,7 @@
 
 ## Install
 
-Grab the ZIP for your browser from the [**Releases**](../../releases/latest) page — `Bookmrk-v1.7.0-chromium.zip`, `Bookmrk-v1.7.0-firefox.zip` or `Bookmrk-v1.7.0-edge.zip` — and extract it somewhere you'll keep (the browser loads it from that folder, so deleting it uninstalls the extension).
+Grab the ZIP for your browser from the [**Releases**](../../releases/latest) page — `Bookmrk-v1.8.0-chromium.zip`, `Bookmrk-v1.8.0-firefox.zip` or `Bookmrk-v1.8.0-edge.zip` — and extract it somewhere you'll keep (the browser loads it from that folder, so deleting it uninstalls the extension).
 
 ### Chrome / Edge
 

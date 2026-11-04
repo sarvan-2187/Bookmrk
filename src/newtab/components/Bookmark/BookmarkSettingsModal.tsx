@@ -97,7 +97,7 @@ export function BookmarkSettingsModal({ isOpen, bookmark, pageId, boardId, onClo
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="my-auto flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-2xl">
+    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="my-auto flex max-h-[calc(100vh-2rem)] w-full max-w-lg flex-col overflow-hidden rounded-surface">
       <div className="px-5 py-4 ui-divider-b">
         <h3 id={titleId} className="text-lg font-semibold" style={{ color: 'var(--text)' }}>Bookmark Settings</h3>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>Edit the bookmark details.</p>
@@ -179,8 +179,8 @@ export function BookmarkSettingsModal({ isOpen, bookmark, pageId, boardId, onClo
             <span className="max-w-48 truncate text-xs" style={{ color: 'var(--text-muted)' }}>{faviconLabel ?? 'Optional'}</span>
           </div>
 
-          <div className="flex items-center gap-3 rounded-xl border p-3 [border-width:var(--border-width)]" style={{ backgroundColor: 'var(--surface-muted)' }}>
-            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
+          <div className="flex items-center gap-3 rounded-control border p-3 [border-width:var(--border-width)]" style={{ backgroundColor: 'var(--surface-muted)' }}>
+            <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-control border [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}>
               <BookmarkFavicon
                 favicon={faviconUrl}
                 title={bookmark.title}
@@ -210,7 +210,7 @@ export function BookmarkSettingsModal({ isOpen, bookmark, pageId, boardId, onClo
               </div>
 
               <div className="mt-3 flex flex-wrap gap-2">
-                <label className="inline-flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:opacity-90" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}>
+                <label className="inline-flex cursor-pointer items-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors hover:opacity-90" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}>
                   <Upload className="h-4 w-4" />
                   <span>Upload favicon</span>
                   <input type="file" accept="image/*,.ico" className="sr-only" onChange={handleFaviconUpload} />
@@ -222,7 +222,7 @@ export function BookmarkSettingsModal({ isOpen, bookmark, pageId, boardId, onClo
                     setFaviconUrl(getChromeFaviconUrl(trimmedUrl || bookmark.url));
                     setFaviconLabel(null);
                   }}
-                  className="inline-flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors hover:opacity-80"
+                  className="inline-flex items-center gap-2 rounded-control px-3 py-2 text-sm font-medium transition-colors hover:opacity-80"
                   style={{ color: 'var(--text-muted)' }}
                 >
                   <Trash2 className="h-4 w-4" />
@@ -238,7 +238,7 @@ export function BookmarkSettingsModal({ isOpen, bookmark, pageId, boardId, onClo
         <button
           type="button"
           onClick={onClose}
-          className="rounded-md px-4 py-2 text-sm font-medium transition-colors hover:opacity-80"
+          className="rounded-control px-4 py-2 text-sm font-medium transition-colors hover:opacity-80"
           style={{ color: 'var(--text-muted)' }}
         >
           Close
@@ -257,7 +257,7 @@ export function BookmarkSettingsModal({ isOpen, bookmark, pageId, boardId, onClo
               addToast('Failed to update bookmark', 'error');
             }
           }}
-          className="inline-flex items-center gap-2 rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
+          className="inline-flex items-center gap-2 rounded-control px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed hover:opacity-90"
           style={canSave ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' } : { backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}
         >
           <Save className="h-4 w-4" />

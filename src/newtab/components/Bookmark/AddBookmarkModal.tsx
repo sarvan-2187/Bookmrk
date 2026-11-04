@@ -40,7 +40,7 @@ export function AddBookmarkModal({ isOpen, boardName, onClose, onSave }: AddBook
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-md overflow-hidden rounded-2xl">
+    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-md overflow-hidden rounded-surface">
       <div className="px-5 py-4 ui-divider-b">
         <h3 id={titleId} className="text-lg font-semibold" style={{ color: 'var(--text)' }}>Add Bookmark</h3>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>Save a new bookmark into {boardName}</p>
@@ -84,7 +84,7 @@ export function AddBookmarkModal({ isOpen, boardName, onClose, onSave }: AddBook
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="rounded-md px-4 py-2 text-sm font-medium transition-colors hover:opacity-80"
+            className="rounded-control px-4 py-2 text-sm font-medium transition-colors hover:opacity-80"
             style={{ color: 'var(--text-muted)' }}
           >
             Cancel
@@ -92,7 +92,7 @@ export function AddBookmarkModal({ isOpen, boardName, onClose, onSave }: AddBook
           <button
             type="submit"
             disabled={isSaving}
-            className={`rounded-md px-4 py-2 text-sm font-medium transition-colors hover:opacity-90 ${isSaving ? 'cursor-wait opacity-70' : ''}`}
+            className={`rounded-control px-4 py-2 text-sm font-medium transition-colors hover:opacity-90 ${isSaving ? 'cursor-wait opacity-70' : ''}`}
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
           >
             {isSaving ? 'Saving...' : 'Save Bookmark'}

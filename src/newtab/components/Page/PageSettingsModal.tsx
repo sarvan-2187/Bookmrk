@@ -34,7 +34,7 @@ export function PageSettingsModal({ isOpen, pageName, onClose, onSaveName, visib
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-lg rounded-2xl overflow-hidden">
+    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-lg rounded-surface overflow-hidden">
       <div className="px-5 py-4 ui-divider-b">
         <h3 id={titleId} className="text-lg font-semibold" style={{ color: 'var(--text)' }}>Page Settings</h3>
         <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>Manage {pageName}.</p>
@@ -96,7 +96,7 @@ export function PageSettingsModal({ isOpen, pageName, onClose, onSaveName, visib
             <div className="flex-1">
               <h4 className="text-sm font-semibold" style={{ color: 'var(--danger)' }}>Danger zone</h4>
               <p className="mt-1 text-xs" style={{ color: 'var(--text-muted)' }}>
-                Deleting this page removes all boards and bookmarks inside it. You can undo it from the toast right after — after that, it's permanent.
+                Deleting this page removes all boards and bookmarks inside it. You can undo it from the toast right after. After that, it's permanent.
               </p>
               <label className="mt-3 flex items-center gap-2 text-xs" style={{ color: 'var(--danger)' }}>
                 <input

@@ -15,11 +15,58 @@
  */
 
 :root {
-  --surface-blur: none;
   --radius-sm: 0.5rem;
   --radius-md: 0.75rem;
   --radius-lg: 1rem;
   --border-width: 1px;
+  /* Inner corners: a fixed fraction of the theme's surface radius (see the
+   * radius roles in index.css). Resolved on <html>, where data-theme lives. */
+  --radius-control: calc(var(--radius) * 0.625);
+}
+
+/* ================================== Glass ================================== */
+/* One look, not a light and a dark one: clear glass with white text over the
+ * wallpaper, whatever the colour mode says. There is deliberately no
+ * [data-color-mode] variant of this block. The tokens below are for things
+ * that sit *inside* glass (rows, inputs, menus), so they are washes of white
+ * rather than solid fills. `:root` in the selector so it outranks the
+ * Discord block's bare `:root` default further down. */
+:root[data-theme='glass'] {
+  color-scheme: dark;
+  --surface: #15161c; /* solid base for inputs, selects and the page itself */
+  --surface-raised: rgba(255, 255, 255, 0.08);
+  --surface-muted: rgba(255, 255, 255, 0.07);
+  --surface-hover: rgba(255, 255, 255, 0.12);
+  --border: rgba(255, 255, 255, 0.14);
+  --border-strong: rgba(255, 255, 255, 0.26);
+  --text: #ffffff;
+  --text-muted: #e8e8ec;
+
+  --accent: #2563eb;
+  --accent-text: #ffffff;
+  --accent-hover: #1d4ed8;
+
+  --danger: #fb7185;
+  --danger-text: #15161c;
+  --danger-surface: rgba(251, 113, 133, 0.14);
+  --danger-border: rgba(251, 113, 133, 0.4);
+
+  --warning: #fbbf24;
+  --success: #34d399;
+  --focus: #93c5fd;
+  --overlay: rgba(0, 0, 0, 0.25);
+
+  --shadow-raised: none;
+  --shadow-inset: none;
+  --radius: var(--radius-lg);
+
+  /* Backdrop when no wallpaper is set: soft colour fields give the rims
+   * something to bend. Pick a photo in Backgrounds for the real effect. */
+  --page-art:
+    radial-gradient(55% 60% at 12% 18%, rgba(14, 165, 233, 0.55), transparent 62%),
+    radial-gradient(45% 55% at 88% 22%, rgba(249, 115, 22, 0.45), transparent 60%),
+    radial-gradient(60% 55% at 55% 100%, rgba(16, 185, 129, 0.45), transparent 62%),
+    linear-gradient(160deg, #10131c, #0b0d12);
 }
 
 /* ============================ Discord (default) ============================ */
@@ -55,14 +102,13 @@
 
 [data-theme='discord'][data-color-mode='dark'] {
   /* True-black AMOLED: the page is #000 and cards sit barely above it, held
-   * apart by a hairline rather than by a lighter grey fill. Translucency + a
-   * light blur lets a wallpaper actually show through cards; heavier values
-   * smeared it into an unrecognisable wash. */
+   * apart by a hairline rather than by a lighter grey fill. Cards are matte
+   * (no blur; glass is reserved for modals), so they're opaque enough that
+   * text holds contrast over any wallpaper while it still tints through. */
   --surface: #000000;
-  --surface-raised: rgba(10, 10, 12, 0.7);
+  --surface-raised: rgba(10, 10, 12, 0.82);
   --surface-muted: rgba(255, 255, 255, 0.045);
   --surface-hover: rgba(255, 255, 255, 0.07);
-  --surface-blur: saturate(140%) blur(6px);
   --border: rgba(255, 255, 255, 0.07);
   --border-strong: rgba(255, 255, 255, 0.13);
   --text: #f5f5f7;
@@ -117,10 +163,14 @@
 
 [data-theme='simple'][data-color-mode='dark'] {
   --surface: #000000;
-  --surface-raised: rgba(255, 255, 255, 0.05);
+  /* Near-black rather than a 5% white wash: without blur, a wash that thin
+   * left board text sitting straight on the wallpaper. */
+  --surface-raised: rgba(24, 24, 27, 0.8);
+  /* Light mode's 18% white inset ring leaked into dark, where on near-black it
+   * read as a hard white outline. A faint ring and a real shadow instead. */
+  --shadow-raised: inset 0 0 0 1px rgba(255, 255, 255, 0.04), 0 8px 24px rgba(0, 0, 0, 0.35);
   --surface-muted: rgba(255, 255, 255, 0.045);
   --surface-hover: rgba(255, 255, 255, 0.09);
-  --surface-blur: saturate(140%) blur(6px);
   --border: rgba(255, 255, 255, 0.08);
   --border-strong: rgba(255, 255, 255, 0.14);
   --text: #f5f5f7;

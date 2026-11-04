@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import { ExternalLink, Sparkles, Star } from 'lucide-react';
+import { ExternalLink, Star } from 'lucide-react';
 import { Modal } from './Modal';
 
 type OnboardingModalProps = {
@@ -14,23 +14,18 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
   if (!isOpen) return null;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-lg overflow-hidden rounded-3xl">
+    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-lg overflow-hidden rounded-surface">
       <div className="px-6 py-6">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full border px-3 py-1 text-xs font-semibold uppercase tracking-[0.2em] [border-width:var(--border-width)]" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
-          <Sparkles className="h-4 w-4" />
-          Welcome to Bookmrk
-        </div>
-
         <h2 id={titleId} className="text-2xl font-semibold" style={{ color: 'var(--text)' }}>
-          Welcome To Bookmrk
+          Welcome to Bookmrk
         </h2>
         <p className="mt-3 text-sm leading-6" style={{ color: 'var(--text-muted)' }}>
           Bookmrk is an open source project. If you like it, please star the GitHub repo and help support the project.
         </p>
 
-        <div className="mt-5 rounded-2xl border p-4 [border-width:var(--border-width)]" style={{ backgroundColor: 'var(--surface-muted)' }}>
+        <div className="mt-5 rounded-control border p-4 [border-width:var(--border-width)]" style={{ backgroundColor: 'var(--surface-muted)' }}>
           <div className="flex items-start gap-3">
-            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}>
+            <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-control" style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}>
               <Star className="h-5 w-5" />
             </div>
             <div>
@@ -48,16 +43,16 @@ export function OnboardingModal({ isOpen, onClose }: OnboardingModalProps) {
           <button
             type="button"
             onClick={onClose}
-            className="inline-flex items-center justify-center rounded-xl px-4 py-2.5 text-sm font-medium transition-colors hover:opacity-80"
+            className="inline-flex items-center justify-center rounded-control px-4 py-2.5 text-sm font-medium transition-colors hover:opacity-80"
             style={{ color: 'var(--text-muted)' }}
           >
-            Get Started
+            Go to my boards
           </button>
           <a
             href={GITHUB_URL}
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors hover:opacity-90"
+            className="inline-flex items-center justify-center gap-2 rounded-control px-4 py-2.5 text-sm font-semibold transition-colors hover:opacity-90"
             style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
           >
             Star on GitHub

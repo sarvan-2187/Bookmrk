@@ -13,7 +13,8 @@ export type Command = {
   run: () => void;
 };
 
-const THEMES: Array<{ value: ThemeMode; label: string }> = [
+export const THEMES: Array<{ value: ThemeMode; label: string }> = [
+  { value: 'glass', label: 'Glass' },
   { value: 'discord', label: 'Discord' },
   { value: 'simple', label: 'Simple' },
   { value: 'neobrutalist', label: 'NeoBrutalist' },

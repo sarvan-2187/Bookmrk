@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cn } from '../../shared/utils';
+import { useFavicon } from '../../shared/favicon';
 
 type BookmarkFaviconProps = {
   favicon?: string;
@@ -48,19 +49,25 @@ export function BookmarkFavicon({
   className,
   imageClassName,
 }: BookmarkFaviconProps) {
+  const src = useFavicon(url, favicon);
   const [imageError, setImageError] = useState(false);
 
   useEffect(() => {
     setImageError(false);
-  }, [favicon]);
+  }, [src]);
 
   const fallbackLetter = useMemo(() => getFallbackLetter(title, url), [title, url]);
   const backgroundColor = useMemo(() => getBackgroundColor(title || url, isDark), [isDark, title, url]);
 
-  if (favicon?.trim() && !imageError) {
+  // First lookup still running: hold the slot so nothing jumps when it lands.
+  if (src === undefined) {
+    return <span className={cn('block h-4 w-4', imageClassName)} aria-hidden="true" />;
+  }
+
+  if (src && !imageError) {
     return (
       <img
-        src={favicon}
+        src={src}
         alt=""
         className={cn('h-4 w-4 object-contain', imageClassName)}
         onError={() => setImageError(true)}
@@ -71,7 +78,7 @@ export function BookmarkFavicon({
   return (
     <span
       className={cn(
-        'flex h-4 w-4 items-center justify-center rounded-sm text-[9px] font-bold uppercase leading-none',
+        'flex h-4 w-4 items-center justify-center rounded-[30%] text-[9px] font-bold uppercase leading-none',
         isNeoBrutalistMode ? 'border-2 border-black bg-white text-black' : 'border border-transparent',
         className
       )}

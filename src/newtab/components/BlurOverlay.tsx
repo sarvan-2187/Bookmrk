@@ -10,7 +10,7 @@ export function BlurOverlay() {
       <button
         onClick={toggleBlurMode}
         // the button itself needs to be clickable
-        className="pointer-events-auto flex items-center gap-3 px-4 py-2 rounded-md shadow-xl shadow-black/50 transition-transform hover:scale-105"
+        className="pointer-events-auto flex items-center gap-3 px-4 py-2 rounded-control shadow-xl shadow-black/50 transition-transform hover:scale-105"
         style={{ position: 'fixed', right: 20, bottom: 20, backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }}
         aria-label="Turn off privacy blur">
         <Eye className="w-4 h-4" />

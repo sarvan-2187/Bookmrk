@@ -1,8 +1,9 @@
 import { useEffect, useId, useState } from 'react';
-import { X, Settings, User, HelpCircle as HelpIcon, AlertTriangle, Trash2, Sun, Moon, Laptop, PanelLeft, LayoutGrid } from 'lucide-react';
+import { X, Settings, User, HelpCircle as HelpIcon, AlertTriangle, Trash2 } from 'lucide-react';
 import { useStore } from '../../store/useStore';
-import { Settings as SettingsType, ColorMode, NavStyle } from '../../shared/types';
+import { Settings as SettingsType, ColorMode, NavStyle, FontFamily, ThemeMode } from '../../shared/types';
 import { resolveNavStyle } from '../../shared/utils';
+import { THEMES } from '../../shared/commands';
 import { Modal } from '../Shared/Modal';
 import { Button } from '../Shared/ui/Button';
 import { Field } from '../Shared/ui/Field';
@@ -16,26 +17,28 @@ type SettingsModalProps = {
 
 type Tab = 'general' | 'account' | 'support';
 
-const FONT_OPTIONS: Array<{ value: NonNullable<SettingsType['fontFamily']>; label: string; preview: string }> = [
-  { value: 'plus-jakarta-sans', label: 'Plus Jakarta Sans', preview: 'Default clean UI font' },
-  { value: 'satoshi', label: 'Satoshi', preview: 'Modern geometric sans' },
-  { value: 'google-sans', label: 'Google Sans', preview: 'Product-style rounded sans' },
-  { value: 'electrolize', label: 'Electrolize', preview: 'Technical sci-fi sans' },
-  { value: 'space-grotesk', label: 'Space Grotesk', preview: 'Clean modern grotesk' },
-  { value: 'comic-sans', label: 'Comic Sans', preview: 'Playful casual classic' },
-  { value: 'dm-mono', label: 'DM Mono', preview: 'Readable monospaced font' },
-  { value: 'jetbrains-mono', label: 'JetBrains Mono', preview: 'Developer-friendly mono' },
+// Each option renders in its own face, so the dropdown doubles as the preview.
+const FONT_OPTIONS = ([
+  ['geist', 'Geist'],
+  ['plus-jakarta-sans', 'Plus Jakarta Sans'],
+  ['satoshi', 'Satoshi'],
+  ['google-sans', 'Google Sans'],
+  ['electrolize', 'Electrolize'],
+  ['space-grotesk', 'Space Grotesk'],
+  ['comic-sans', 'Comic Sans'],
+  ['dm-mono', 'DM Mono'],
+  ['jetbrains-mono', 'JetBrains Mono'],
+] as const).map(([value, label]) => ({ value: value as FontFamily, label, fontFamily: `var(--font-${value})` }));
+
+const COLOR_MODE_OPTIONS: Array<{ value: ColorMode; label: string }> = [
+  { value: 'system', label: 'Match system' },
+  { value: 'light', label: 'Light' },
+  { value: 'dark', label: 'Dark' },
 ];
 
-const COLOR_MODE_OPTIONS: Array<{ value: ColorMode; label: string; icon: typeof Sun }> = [
-  { value: 'system', label: 'System', icon: Laptop },
-  { value: 'light', label: 'Light', icon: Sun },
-  { value: 'dark', label: 'Dark', icon: Moon },
-];
-
-const NAV_STYLE_OPTIONS: Array<{ value: NavStyle; label: string; icon: typeof Sun }> = [
-  { value: 'sidebar', label: 'Sidebar', icon: PanelLeft },
-  { value: 'tabs', label: 'Tabs', icon: LayoutGrid },
+const NAV_STYLE_OPTIONS: Array<{ value: NavStyle; label: string }> = [
+  { value: 'sidebar', label: 'Sidebar' },
+  { value: 'tabs', label: 'Tabs' },
 ];
 
 function Switch({ checked, onChange, label }: { checked: boolean; onChange: () => void; label: string }) {
@@ -47,7 +50,7 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: () =
       aria-label={label}
       onClick={onChange}
       className="relative inline-flex h-6 w-11 items-center rounded-full transition-colors [border-width:var(--border-width)]"
-      style={{ backgroundColor: checked ? 'var(--accent)' : 'var(--surface-muted)', borderColor: 'var(--border)' }}
+      style={{ backgroundColor: checked ? 'var(--accent)' : 'color-mix(in srgb, var(--text) 28%, transparent)', borderColor: 'var(--border)' }}
     >
       <span
         className="inline-block h-4 w-4 transform rounded-full bg-white transition-transform"
@@ -57,46 +60,51 @@ function Switch({ checked, onChange, label }: { checked: boolean; onChange: () =
   );
 }
 
-/** Segmented picker used by both Color mode and Layout. Local to this file —
- *  two call sites in one screen isn't a shared primitive, just shared markup. */
-function SegmentedControl<T extends string>({
-  legend,
+// Chosen options read as pressed-in, not accent-filled: blue is kept for
+// the one action that commits (Save) and for switches that are on.
+const SELECTED = { backgroundColor: 'color-mix(in srgb, var(--text) 10%, transparent)', color: 'var(--text)', borderColor: 'color-mix(in srgb, var(--text) 40%, transparent)' };
+
+/** A settings row: label + hint on the left, a native dropdown on the right,
+ *  matching the switch rows below it. Native <select> keeps keyboard and
+ *  screen-reader behaviour for free. */
+function SelectRow<T extends string>({
+  label,
+  hint,
   options,
   value,
   onChange,
+  disabled,
 }: {
-  legend: string;
-  options: Array<{ value: T; label: string; icon: typeof Sun }>;
+  label: string;
+  hint?: string;
+  options: Array<{ value: T; label: string; fontFamily?: string }>;
   value: T;
   onChange: (next: T) => void;
+  disabled?: boolean;
 }) {
+  const id = useId();
   return (
-    <fieldset>
-      <legend className="mb-2 text-sm font-medium" style={{ color: 'var(--text)' }}>{legend}</legend>
-      <div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}>
-        {options.map(({ value: optionValue, label, icon: Icon }) => {
-          const selected = value === optionValue;
-          return (
-            <button
-              key={optionValue}
-              type="button"
-              aria-pressed={selected}
-              onClick={() => onChange(optionValue)}
-              className="flex flex-col items-center gap-1 rounded-lg border px-3 py-2 text-xs font-medium transition-colors [border-width:var(--border-width)]"
-              style={{
-                borderColor: 'var(--border)',
-                ...(selected
-                  ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' }
-                  : { color: 'var(--text-muted)' }),
-              }}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-            </button>
-          );
-        })}
+    <div className="flex items-center justify-between gap-4">
+      <div className="min-w-0 flex-1">
+        <label htmlFor={id} className="text-sm font-medium" style={{ color: 'var(--text)' }}>{label}</label>
+        {hint && <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{hint}</div>}
       </div>
-    </fieldset>
+      <select
+        id={id}
+        value={value}
+        onChange={(event) => onChange(event.target.value as T)}
+        disabled={disabled}
+        className="ui-select shrink-0 text-sm disabled:cursor-not-allowed disabled:opacity-50"
+        // Inline width: .ui-select's own `width: 100%` outranks a w-* utility.
+        style={{ width: '12rem', fontFamily: options.find((o) => o.value === value)?.fontFamily }}
+      >
+        {options.map((option) => (
+          <option key={option.value} value={option.value} style={{ fontFamily: option.fontFamily }}>
+            {option.label}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 
@@ -161,7 +169,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     }
   };
 
-  const handleFontChange = (fontFamily: NonNullable<SettingsType['fontFamily']>) => {
+  const handleFontChange = (fontFamily: FontFamily) => {
     setSettings({ ...settings, fontFamily });
   };
 
@@ -224,8 +232,9 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
     <button
       type="button"
       onClick={() => setActiveTab(tab)}
-      className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-left text-sm font-medium transition-colors hover:opacity-90"
-      style={activeTab === tab ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' } : { color: 'var(--text-muted)' }}
+      className="w-full flex items-center gap-3 px-3 py-2 rounded-control text-left text-sm font-medium transition-colors hover:opacity-90"
+      aria-current={activeTab === tab ? 'page' : undefined}
+      style={activeTab === tab ? SELECTED : { color: 'var(--text-muted)' }}
     >
       {icon}
       {label}
@@ -233,7 +242,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
   );
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="my-auto flex h-150 w-full max-w-4xl flex-row overflow-hidden rounded-2xl">
+    <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="my-auto flex h-150 w-full max-w-4xl flex-row overflow-hidden rounded-surface">
       {/* Sidebar */}
       <div className="w-64 flex flex-col overflow-hidden ui-divider-r" style={{ backgroundColor: 'var(--surface-muted)' }}>
         <div className="px-5 py-4 ui-divider-b">
@@ -247,8 +256,9 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
         </nav>
       </div>
 
-      {/* Main Content */}
-      <div className="flex-1 flex flex-col overflow-hidden">
+      {/* Main Content: same wash as the nav pane, so the dialog reads as one
+          pane of glass split by a hairline rather than two different surfaces. */}
+      <div className="flex-1 flex flex-col overflow-hidden" style={{ backgroundColor: 'var(--surface-muted)' }}>
         <div className="flex items-center justify-between px-6 py-4 ui-divider-b">
           <h3 className="text-lg font-semibold" style={{ color: 'var(--text)' }}>
             {activeTab === 'general' && 'General Settings'}
@@ -266,25 +276,46 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
               <section>
                 <h4 className="text-xs font-semibold uppercase tracking-wider mb-4" style={{ color: 'var(--text-muted)' }}>Appearance</h4>
                 <div className="space-y-4">
-                  <div>
-                    <SegmentedControl
-                      legend="Color mode"
-                      options={COLOR_MODE_OPTIONS}
-                      value={settings.colorMode ?? 'system'}
-                      onChange={handleColorModeChange}
-                    />
-                  </div>
+                  <SelectRow
+                    label="Theme"
+                    hint="Surfaces, borders and shadows"
+                    options={THEMES}
+                    value={settings.themeMode ?? 'discord'}
+                    onChange={(themeMode: ThemeMode) => setSettings({ ...settings, themeMode })}
+                  />
+                  <SelectRow
+                    label="Color mode"
+                    hint={settings.themeMode === 'glass' ? 'Glass looks the same in light and dark' : undefined}
+                    disabled={settings.themeMode === 'glass'}
+                    options={COLOR_MODE_OPTIONS}
+                    value={settings.colorMode ?? 'system'}
+                    onChange={handleColorModeChange}
+                  />
+                  <SelectRow
+                    label="Layout"
+                    hint="Pages in a sidebar or as tabs along the top"
+                    options={NAV_STYLE_OPTIONS}
+                    value={resolveNavStyle(settings)}
+                    onChange={handleNavStyleChange}
+                  />
+                  <SelectRow
+                    label="Font"
+                    hint="Typeface for the whole app"
+                    options={FONT_OPTIONS}
+                    value={settings.fontFamily ?? 'geist'}
+                    onChange={handleFontChange}
+                  />
 
-                  <div>
-                    <SegmentedControl
-                      legend="Layout"
-                      options={NAV_STYLE_OPTIONS}
-                      value={resolveNavStyle(settings)}
-                      onChange={handleNavStyleChange}
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
+                      <div className="text-sm font-medium" style={{ color: 'var(--text)' }}>Show branding</div>
+                      <div className="text-xs" style={{ color: 'var(--text-muted)' }}>The bookmrk wordmark in the navbar and sidebar</div>
+                    </div>
+                    <Switch
+                      checked={settings.showBranding !== false}
+                      onChange={() => setSettings({ ...settings, showBranding: settings.showBranding === false })}
+                      label="Toggle branding"
                     />
-                    <p className="mt-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-                      How pages are navigated. Independent of your theme — every control is available in both layouts.
-                    </p>
                   </div>
 
                   <div className="flex items-center justify-between">
@@ -295,44 +326,11 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
                     <Switch checked={settings.compactMode ?? false} onChange={() => handleToggle('compactMode')} label="Toggle compact mode" />
                   </div>
 
-                  <div className="p-3 rounded-md flex gap-2 items-start border [border-width:var(--border-width)]" style={{ backgroundColor: 'var(--surface-muted)' }}>
+                  <div className="p-3 rounded-control flex gap-2 items-start border [border-width:var(--border-width)]" style={{ backgroundColor: 'var(--surface-muted)' }}>
                     <HelpIcon className="w-4 h-4 mt-0.5 shrink-0" style={{ color: 'var(--text-muted)' }} />
                     <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                       Compact mode hides descriptions and reduces size to accommodate more bookmarks per board.
                     </p>
-                  </div>
-
-                  <div className="pt-2">
-                    <div className="mb-2 flex items-center justify-between gap-3">
-                      <div>
-                        <div className="text-sm font-medium" style={{ color: 'var(--text)' }}>Font family</div>
-                        <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Choose the UI typeface for the app</div>
-                      </div>
-                      <span className="rounded-full px-2 py-1 text-[11px] font-medium" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}>
-                        {FONT_OPTIONS.find((option) => option.value === (settings.fontFamily ?? 'plus-jakarta-sans'))?.label}
-                      </span>
-                    </div>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {FONT_OPTIONS.map((option) => {
-                        const selected = (settings.fontFamily ?? 'plus-jakarta-sans') === option.value;
-                        return (
-                          <button
-                            key={option.value}
-                            type="button"
-                            onClick={() => handleFontChange(option.value)}
-                            className="rounded-lg border px-3 py-3 text-left transition-colors [border-width:var(--border-width)]"
-                            style={{
-                              fontFamily: `var(--font-${option.value})`,
-                              borderColor: 'var(--border)',
-                              ...(selected ? { backgroundColor: 'var(--accent)', color: 'var(--accent-text)' } : { backgroundColor: 'var(--surface)', color: 'var(--text)' }),
-                            }}
-                          >
-                            <div className="text-sm font-medium">{option.label}</div>
-                            <div className="mt-1 text-xs" style={{ opacity: 0.75 }}>{option.preview}</div>
-                          </button>
-                        );
-                      })}
-                    </div>
                   </div>
                 </div>
               </section>
@@ -396,7 +394,7 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
             <section>
               {showHelpSuccess ? (
                 <div
-                  className="p-4 rounded-md text-sm border [border-width:var(--border-width)]"
+                  className="p-4 rounded-control text-sm border [border-width:var(--border-width)]"
                   style={{ borderColor: 'var(--success)', backgroundColor: 'var(--surface-muted)', color: 'var(--success)' }}
                 >
                   ✓ Thank you! Your message has been sent. We'll get back to you soon.

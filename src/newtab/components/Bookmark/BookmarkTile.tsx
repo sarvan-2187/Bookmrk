@@ -8,6 +8,7 @@ import { useStore } from '../../store/useStore';
 import { BookmarkSettingsModal } from './BookmarkSettingsModal';
 import { MenuItem } from '../Shared/ui/Menu';
 import { ContextMenu, useContextMenu } from '../Shared/ui/ContextMenu';
+import { BookmarkFavicon } from '../Shared/BookmarkFavicon';
 
 interface BookmarkTileProps {
   bookmark: Bookmark;
@@ -78,7 +79,7 @@ export function BookmarkTile({ bookmark, boardId, pageId, isOverlay }: BookmarkT
           setIsRevealed(false);
         }
       }}
-      style={{ ...style, borderColor: isRevealed ? 'transparent' : 'var(--border)' }}
+      style={{ ...style, ...(isRevealed ? { borderColor: 'transparent' } : null) }}
       onClick={handleOpen}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -94,7 +95,7 @@ export function BookmarkTile({ bookmark, boardId, pageId, isOverlay }: BookmarkT
       aria-label={`Open ${bookmark.title}`}
       aria-haspopup="menu"
       className={cn(
-        'group/tile relative flex items-center rounded-xl transition-all duration-200 border border-transparent cursor-pointer hover:opacity-90 [border-width:var(--border-width)]',
+        'ui-tile group/tile relative flex items-center rounded-control transition-all duration-200 border cursor-pointer hover:opacity-90 [border-width:var(--border-width)]',
         compactMode ? 'px-2 py-1.5' : 'px-3 py-2.5',
         !isRevealed && 'hover:bg-[var(--surface-hover)]',
         isDragging && 'opacity-30',
@@ -110,18 +111,22 @@ export function BookmarkTile({ bookmark, boardId, pageId, isOverlay }: BookmarkT
         <button
           ref={setActivatorNodeRef}
           type="button"
-          className="group/handle relative shrink-0 rounded-lg flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing [border-width:var(--border-width)]"
+          className="group/handle relative shrink-0 rounded-control flex items-center justify-center overflow-hidden cursor-grab active:cursor-grabbing [border-width:var(--border-width)]"
           style={{ width: compactMode ? 24 : 32, height: compactMode ? 24 : 32, backgroundColor: isBlurActive ? 'transparent' : 'var(--surface-muted)', borderColor: isBlurActive ? 'transparent' : 'var(--border)' }}
           aria-label={`${bookmark.title} — drag to reorder`}
           title="Drag to reorder"
           {...attributes}
           {...listeners}
         >
-          {bookmark.favicon ? (
-            <img src={bookmark.favicon} alt="" className="w-4 h-4 object-contain transition-opacity group-hover/tile:opacity-0" />
-          ) : (
-            <div className="w-4 h-4 rounded-sm transition-opacity group-hover/tile:opacity-0" style={{ backgroundColor: 'var(--text-muted)', opacity: 0.4 }} />
-          )}
+          <span className="transition-opacity group-hover/tile:opacity-0">
+            <BookmarkFavicon
+              favicon={bookmark.favicon}
+              title={bookmark.title}
+              url={bookmark.url}
+              isDark={document.documentElement.dataset.colorMode === 'dark'}
+              isNeoBrutalistMode={settings?.themeMode === 'neobrutalist'}
+            />
+          </span>
           <GripVertical
             className={`absolute inset-0 m-auto opacity-0 transition-opacity group-hover/tile:opacity-100 group-focus-visible/handle:opacity-100 ${compactMode ? 'h-3 w-3' : 'h-3.5 w-3.5'}`}
             style={{ color: 'var(--text-muted)' }}
@@ -170,7 +175,7 @@ export function BookmarkTile({ bookmark, boardId, pageId, isOverlay }: BookmarkT
               icon={isPinned ? <PinOff className="h-4 w-4 shrink-0" /> : <Pin className="h-4 w-4 shrink-0" />}
               onClick={() => { togglePin(bookmark.id); close(); }}
             >
-              {isPinned ? 'Unpin from Zen' : 'Pin to Zen'}
+              {isPinned ? 'Unpin' : 'Pin'}
             </MenuItem>
             <MenuItem icon={<Pencil className="h-4 w-4 shrink-0" />} onClick={() => { setIsSettingsOpen(true); close(); }}>
               Edit bookmark
