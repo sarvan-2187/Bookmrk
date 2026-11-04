@@ -55,6 +55,9 @@
   --success: #34d399;
   --focus: #93c5fd;
   --overlay: rgba(0, 0, 0, 0.25);
+  /* Clear glass can be bright or dark depending on the wallpaper; the pale
+   * focus blue vanished on bright glass, so the ribbon gets a mid blue. */
+  --wordmark-ribbon: #3b82f6;
 
   --shadow-raised: none;
   --shadow-inset: none;

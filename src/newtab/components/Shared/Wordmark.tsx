@@ -15,9 +15,10 @@ export function Wordmark({ className }: { className?: string }) {
     >
       <span aria-hidden="true">bookm</span>
       {/* --focus, not --accent: it is the token every theme keeps legible on
-          its own surfaces, so the ribbon never sinks into dark glass. */}
+          its own surfaces, so the ribbon never sinks into dark glass. A theme
+          whose surfaces vary too much for that sets --wordmark-ribbon. */}
       <svg aria-hidden="true" viewBox="0 0 24 36" className="mx-[0.04em] inline-block h-[0.74em] w-[0.5em]">
-        <polygon points="0,0 24,0 24,36 12,27 0,36" fill="var(--focus)" />
+        <polygon points="0,0 24,0 24,36 12,27 0,36" fill="var(--wordmark-ribbon, var(--focus))" />
       </svg>
       <span aria-hidden="true">rk</span>
     </span>

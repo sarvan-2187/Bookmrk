@@ -1,8 +1,24 @@
-<a href="https://extension.js.org" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Powered%20by%20%7C%20Extension.js-0971fe" alt="Powered by Extension.js" align="right" /></a>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/brand/banner-dark.png">
+    <img src="docs/brand/banner-light.png" alt="bookmrk: your new tab, as boards of bookmarks. Local-first, open source." width="820">
+  </picture>
+</p>
+
+<p align="center">
+  <a href="../../releases/latest"><img src="https://img.shields.io/github/v/release/sarvan-2187/Bookmrk?label=release&color=2563eb" alt="Latest release"></a>
+  <img src="https://img.shields.io/badge/Chrome%20%C2%B7%20Edge%20%C2%B7%20Firefox-supported-2563eb" alt="Runs on Chrome, Edge and Firefox">
+  <img src="https://img.shields.io/badge/licence-MIT-2563eb" alt="MIT licence">
+  <a href="https://extension.js.org" target="_blank" rel="noopener noreferrer"><img src="https://img.shields.io/badge/Powered%20by%20%7C%20Extension.js-0971fe" alt="Powered by Extension.js"></a>
+</p>
 
 # Bookmrk
 
 > Open-source, local-first visual bookmark manager. Replaces your New Tab page with a four-column canvas of boards, and runs on Chrome, Firefox and Edge from a single codebase.
+
+<p align="center">
+  <img src="docs/screenshots/v1.8-glass-theme.jpg" alt="Bookmrk's Glass theme: boards of bookmarks as panes of clear glass over a mountain lake wallpaper, with a floating navbar of page tabs" width="100%">
+</p>
 
 **v1.8.0** adds a Glass theme with real refraction, a floating navbar, pinned sites in the sidebar, a new logo and a favicon engine that finds real icons for sites the public services miss. See the [v1.8.0 release notes](../../releases/tag/v1.8.0).
 
@@ -13,6 +29,7 @@ Since v1.6.0, Bookmrk is built on [Extension.js](https://extension.js.org) inste
 ## Contents
 
 - [Install](#install)
+- [Screenshots](#screenshots)
 - [Features](#features)
 - [Keyboard shortcuts](#keyboard-shortcuts)
 - [Migrating from 1.5.0](#migrating-from-150)
@@ -53,6 +70,29 @@ npm run build:chrome     # or build:firefox / build:edge  → dist/<browser>/
 Load `dist/chrome` (or `dist/edge`) unpacked, or `dist/firefox/manifest.json` in `about:debugging`. To reproduce the release ZIPs exactly, run `npm run release`.
 
 If you're changing the code, `npm run dev -- --browser=chrome` launches a browser with the extension loaded and hot-reloads as you edit — no manual reloading.
+
+---
+
+## Screenshots
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/v1.8-sidebar-pins.jpg" alt="Discord theme in dark mode with the Sidebar layout: a grid of pinned site icons above the page list, and smoked-glass boards over a lake at sunset"></td>
+    <td width="50%"><img src="docs/screenshots/v1.8-settings.jpg" alt="Settings dialog in the Glass theme with dropdowns for Theme, Color mode, Layout and Font, over a blurred page"></td>
+  </tr>
+  <tr>
+    <td><b>Sidebar with pins.</b> Your pinned sites sit above your pages, one click from anywhere. Discord theme, dark mode.</td>
+    <td><b>Settings.</b> Theme, colour mode, layout and font as dropdowns. Opening a dialog blurs the page behind it.</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/v1.8-zen-mode.jpg" alt="Zen mode: a clock, a full-width glass search bar and a centered grid of pinned sites over a sunrise wallpaper"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Zen mode</b> (<code>z</code>). Just a clock, a search bar and your pins.</td>
+  </tr>
+</table>
+
+The wallpapers are three of the eight backgrounds bundled with Bookmrk (Unsplash).
 
 ---
 
