@@ -4,7 +4,9 @@
 
 > Open-source, local-first visual bookmark manager. Replaces your New Tab page with a four-column canvas of boards, and runs on Chrome, Firefox and Edge from a single codebase.
 
-**v1.6.0** is a rebuild of [Bookmrk 1.5.0](https://github.com/sarvan-2187/Bookmrk) (Vite + two hand-maintained manifests) on top of [Extension.js](https://extension.js.org). Your data carries over — see [Migrating from 1.5.0](#migrating-from-150).
+**v1.8.0** adds a Glass theme with real refraction, a floating navbar, pinned sites in the sidebar, a new logo and a favicon engine that finds real icons for sites the public services miss. See the [v1.8.0 release notes](../../releases/tag/v1.8.0).
+
+Since v1.6.0, Bookmrk is built on [Extension.js](https://extension.js.org) instead of Vite and two hand-maintained manifests. Data from 1.5.0 carries over; see [Migrating from 1.5.0](#migrating-from-150).
 
 ---
 
@@ -61,8 +63,9 @@ If you're changing the code, `npm run dev -- --browser=chrome` launches a browse
 - **Pages → Boards → Bookmarks.** Multiple pages, each a four-column canvas of boards.
 - **Drag to rearrange.** Boards move between columns (empty columns are valid drop targets); bookmarks move within and across boards. Boards drag from their header; bookmarks drag from their favicon, which turns into a grip on hover.
 - **Per-board bookmark limit.** Each page sets how many bookmarks show per board before a "Show more" fold.
-- **Right-click anything.** Board → add bookmark, rename, open all, delete. Bookmark → open in new tab, copy link, pin to Zen, edit, delete. `Shift+F10` does the same from the keyboard.
-- **Zen mode** (`z`). Pin up to 20 bookmarks from any page, then hide the sidebar, toolbar and boards and show just those pins as a centered icon grid. Stays on across new tabs until you exit.
+- **Right-click anything.** Board → add bookmark, rename, open all, delete. Bookmark → open in new tab, copy link, pin, edit, delete. `Shift+F10` does the same from the keyboard.
+- **Pins.** Pin up to 20 bookmarks from any page. In the Sidebar layout they sit as a grid of icons above your pages, one click from anywhere.
+- **Zen mode** (`z`). Hide the sidebar, navbar and boards and show just your pins as a centered icon grid, with a clock and a search bar. Stays on across new tabs until you exit.
 
 ### Capture
 
@@ -73,17 +76,32 @@ If you're changing the code, `npm run dev -- --browser=chrome` launches a browse
 ### Finding
 
 - **Search** (`/`) across titles, URLs, notes, tags, board and page names.
-- **Command palette** (`Ctrl/Cmd+K`) covering **every** action in the app: page switch/create/rename/delete, new board, export/import, all four themes, colour modes, layouts, background, compact mode, Zen mode, blur, settings, help.
+- **Command palette** (`Ctrl/Cmd+K`) covering **every** action in the app: page switch/create/rename/delete, new board, export/import, all five themes, colour modes, layouts, background, compact mode, Zen mode, blur, settings, help.
 - **Tags** — tag any bookmark, then filter by tag chips in search.
 
 ### Appearance
 
-- **Four themes** — Discord, Simple, NeoBrutalist, Neumorphism.
-- **Deep-black (AMOLED) dark mode** for Discord and Simple: true `#000` page with cards lifted by a hairline border and a subtle glass blur rather than a lighter grey fill.
-- **Colour mode** — System / Light / Dark, independent of theme.
-- **Layout** — Sidebar or Tabs, also independent of theme. Every feature is reachable in both.
-- **Backgrounds** — eight bundled Unsplash presets, or your own image URL / uploaded file.
-- **Eight UI fonts**, compact mode, and optional bookmark descriptions.
+- **Five themes:** Glass, Discord, Simple, NeoBrutalist, Neumorphism.
+- **Glass theme.** Boards, the navbar, the sidebar and dialogs are panes of clear glass whose edges bend the wallpaper behind them, with white text and the same look in light and dark. Real refraction needs a Chromium browser; Firefox shows a frosted version.
+- **Glass over any wallpaper.** The other themes (except NeoBrutalist) also turn their surfaces to glass when you set a background image. Opening a dialog blurs the page behind it.
+- **Deep-black (AMOLED) dark mode** for Discord and Simple: a true `#000` page with cards lifted by a hairline border rather than a lighter grey fill.
+- **Colour mode:** System / Light / Dark, independent of theme.
+- **Layout:** Sidebar or Tabs, also independent of theme. Every feature is reachable in both.
+- **Backgrounds:** eight bundled Unsplash presets, or your own image URL or uploaded file.
+- **Nine UI fonts**, with Geist as the default, plus compact mode and optional bookmark descriptions.
+- **Settings as dropdowns** for Theme, Colour mode, Layout and Font, and a **Show branding** switch to hide the bookmrk wordmark.
+
+### Icons
+
+Each bookmark's icon is resolved by trying, in order:
+
+1. An icon you set yourself (uploaded or a custom URL).
+2. Your browser's own favicon cache (Chrome and Edge, via the `favicon` permission). This covers logged-in, college and company sites you've visited.
+3. Google's favicon service, then DuckDuckGo's. Their placeholder images for unknown sites are rejected.
+4. The site itself: the icons its page declares (`<link rel="icon">`, Apple touch icon, web manifest), then `/favicon.ico`. Short links are followed to the real site first.
+5. A coloured letter tile.
+
+Found icons are re-encoded as small PNGs and cached locally for 7 days (misses are retried after a day), so they paint instantly and work offline. The engine lives in `src/newtab/shared/favicon.ts`.
 
 ### Safety & privacy
 
@@ -91,14 +109,15 @@ If you're changing the code, `npm run dev -- --browser=chrome` launches a browse
 - **Privacy blur** (`x`) blurs every bookmark until you hover one — for screen sharing.
 - **Local-first.** Everything lives in `chrome.storage.local`. No account, no telemetry, no sync.
 
-  Bookmrk makes exactly four kinds of outbound request, all of them a direct consequence of something you did:
+  Bookmrk makes exactly five kinds of outbound request, all of them a direct consequence of something you did:
 
   | Request | When |
   |---|---|
-  | `google.com/s2/favicons` | Fetching a bookmark's icon |
-  | The bookmarked page itself | On add — read once to scrape its `og:description` (`store/useStore.ts`) |
+  | `google.com/s2/favicons`, then `icons.duckduckgo.com` | Finding a bookmark's icon. Only the domain is sent, never the full URL. Results are cached for 7 days |
+  | The bookmarked page itself | On add, read once to scrape its `og:description` (`store/useStore.ts`). Also when neither service has an icon, to read the icon the page declares, without cookies |
   | Your background image URL | If you set an image background (uploads are stored locally as data URLs) |
   | `ntfy.sh/bookmrk-help-v1` | Only when you submit the Settings → Support form |
+  | Google Fonts, Fontshare, cdnfonts | Loading the UI fonts when the New Tab page opens |
 
 ### Accessibility
 
@@ -197,15 +216,18 @@ src/
     ├── App.tsx            # shell, global shortcuts, theme/layout attributes
     ├── store/useStore.ts  # Zustand: data, modals, undo-delete staging
     ├── storage/local.ts   # chrome.storage.local adapter + JSON export/import
-    ├── shared/            # types, utils, actions, command registry
+    ├── shared/            # types, utils, actions, command registry,
+    │                      #   glass.ts (refraction), favicon.ts (icon engine)
     ├── styles/            # index.css, themes.css (tokens), components.css (primitives)
-    └── components/        # Toolbar, Sidebar, PageView, Board, Bookmark, modals, ui/
+    └── components/        # Toolbar, Sidebar, PageView, Board, Bookmark, Zen, modals, ui/
 ```
 
 Two conventions worth knowing before you edit:
 
 1. **Themes are cosmetic only.** A theme may change how things look, never which controls exist or where they live — that's `Settings.navStyle`'s job. Components read `var(--token)` from `styles/themes.css`; they never branch on `isDark` / `isNeoBrutalist` to pick a colour.
 2. **Every action belongs in `shared/commands.ts`.** The toolbar shows four buttons, so anything missing from the registry is unreachable by keyboard. Add features there too.
+3. **Corners come in three roles.** `rounded-surface` for cards, bars, the sidebar, modals and menus (the theme's `--radius`); `rounded-control` for anything inside them, a fixed fraction of the surface radius; `rounded-full` for pills. Don't reach for `rounded-md`/`lg`/`xl`.
+4. **Glass is opt-in per element.** Add the `.glass` class and call `useLiquidGlass(ref, enabled)` from `shared/glass.ts`; `useWallpaperGlass()` gives the shared on/off rule. Never set `backdropFilter` in that element's React style (the hook owns it), and never put `backdrop-filter`, `filter` or `opacity` on a parent of a glass element, or the glass has nothing behind it to bend.
 
 **Stack:** React 19, Zustand, dnd-kit, Tailwind v4, lucide-react, Sonner.
 
@@ -231,7 +253,7 @@ npm run release -- firefox       # just one target
 npm run zip:source               # source ZIP, only needed for Firefox AMO review
 ```
 
-Produces `Bookmrk-v<version>-chromium.zip`, `-firefox.zip` and `-edge.zip` (~186 KB each) at the repo root, ready to attach to a GitHub Release. Root-level `*.zip` is gitignored, so build output never lands in history.
+Produces `Bookmrk-v<version>-chromium.zip`, `-firefox.zip` and `-edge.zip` (~180 KB each) at the repo root, ready to attach to a GitHub Release. Root-level `*.zip` is gitignored, so build output never lands in history.
 
 The version is read from `src/manifest.json` — bump that, then tag the release `v<version>` to match.
 
