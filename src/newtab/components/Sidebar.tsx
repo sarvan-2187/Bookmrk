@@ -104,7 +104,7 @@ export function Sidebar() {
         <h1 className="sr-only">Bookmrk</h1>
       )}
 
-      <SidebarPins />
+      {data?.settings?.showSidebarPins !== false && <SidebarPins />}
 
       <nav className="flex-1 overflow-y-auto px-2 space-y-1" aria-label="Page list">
         {data?.pages.map((page) => (

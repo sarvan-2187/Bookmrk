@@ -50,6 +50,8 @@ export type Settings = {
   navStyle?: NavStyle;
   // Unset => shown. false hides the "bookmrk" wordmark in the navbar and sidebar.
   showBranding?: boolean;
+  // Unset => shown. false hides the pin grid in the sidebar (pins still show in Zen).
+  showSidebarPins?: boolean;
   // Hides boards/sidebar/toolbar and shows only pinned bookmarks.
   zenMode?: boolean;
   // Which engine Zen's search bar uses; remembered across tabs.

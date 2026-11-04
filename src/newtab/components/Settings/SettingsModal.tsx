@@ -320,6 +320,18 @@ export function SettingsModal({ isOpen, onClose }: SettingsModalProps) {
 
                   <div className="flex items-center justify-between">
                     <div className="flex-1">
+                      <div className="text-sm font-medium" style={{ color: 'var(--text)' }}>Pins in sidebar</div>
+                      <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Show your pinned sites above the page list. Zen mode keeps them either way</div>
+                    </div>
+                    <Switch
+                      checked={settings.showSidebarPins !== false}
+                      onChange={() => setSettings({ ...settings, showSidebarPins: settings.showSidebarPins === false })}
+                      label="Toggle pins in sidebar"
+                    />
+                  </div>
+
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1">
                       <div className="text-sm font-medium" style={{ color: 'var(--text)' }}>Compact mode</div>
                       <div className="text-xs" style={{ color: 'var(--text-muted)' }}>Reduce spacing to show more bookmarks</div>
                     </div>
