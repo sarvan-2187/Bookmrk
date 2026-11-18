@@ -61,7 +61,7 @@ That is accurate for everything except the support form, which transmits a user-
 - **Keep the form** → change the declaration to `"optional": ["personallyIdentifyingInfo"]` (it is optional: nothing is sent unless the user submits it), update this section, and publish a privacy policy URL.
 - **Drop the form** → remove the Support tab from `src/newtab/components/Settings/SettingsModal.tsx`, and `"required": ["none"]` becomes correct as-is.
 
-- **Privacy policy URL:** TODO — required by all three stores once any data is collected. Only avoidable via the "drop the form" option above.
+- **Privacy policy URL:** https://github.com/sarvan-2187/Bookmrk/blob/main/PRIVACY.md (form kept; Chrome privacy tab declares "Personally identifiable information" — the support email).
 
 ---
 
@@ -87,6 +87,8 @@ Each entry matches `src/manifest.json`.
 | `tabs` | Quick Save needs the active tab's URL and title to save it, and sends the confirmation toast to that tab. Used only in response to the keyboard command or the context-menu click. |
 | `host_permissions: <all_urls>` | Two uses: the content script renders the Quick Save confirmation on whatever page the user triggers it from, and adding a bookmark fetches that one page to read its `og:description`. Since a user may bookmark any site, this cannot be narrowed to a fixed list. |
 | `content_scripts` matching `<all_urls>` | The confirmation toast, for the same reason. The script is ~60 lines: it listens for one message type from the background worker and renders a positioned `div`. It reads nothing from the page and sends nothing back. |
+| `search` | Zen mode's search box passes the typed query to the user's default search engine via `chrome.search.query`. Only on the user's explicit search. |
+| `favicon` | Reads site icons from the browser's own local favicon cache (`_favicon/`) so bookmarks show icons without a network request. |
 | `commands` (manifest key) | Registers the Ctrl/Cmd+Shift+Y Quick Save shortcut. Not a permission string — declared via the `commands` key. |
 
 > `scripting` was declared in earlier revisions and has been removed — nothing in the codebase calls `chrome.scripting`.
