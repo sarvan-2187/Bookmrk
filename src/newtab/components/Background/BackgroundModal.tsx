@@ -1,6 +1,57 @@
 import { useEffect, useId, useState } from 'react';
 import { useStore } from '../../store/useStore';
 import { Modal } from '../Shared/Modal';
+import abstract1 from '../../assets/wallpapers/abstract-1.webp';
+import abstract1Thumb from '../../assets/wallpapers/abstract-1-thumb.webp';
+import abstract2 from '../../assets/wallpapers/abstract-2.webp';
+import abstract2Thumb from '../../assets/wallpapers/abstract-2-thumb.webp';
+import abstract3 from '../../assets/wallpapers/abstract-3.webp';
+import abstract3Thumb from '../../assets/wallpapers/abstract-3-thumb.webp';
+import abstract4 from '../../assets/wallpapers/abstract-4.webp';
+import abstract4Thumb from '../../assets/wallpapers/abstract-4-thumb.webp';
+import abstract5 from '../../assets/wallpapers/abstract-5.webp';
+import abstract5Thumb from '../../assets/wallpapers/abstract-5-thumb.webp';
+import anime1 from '../../assets/wallpapers/anime-1.webp';
+import anime1Thumb from '../../assets/wallpapers/anime-1-thumb.webp';
+import anime2 from '../../assets/wallpapers/anime-2.webp';
+import anime2Thumb from '../../assets/wallpapers/anime-2-thumb.webp';
+import anime3 from '../../assets/wallpapers/anime-3.webp';
+import anime3Thumb from '../../assets/wallpapers/anime-3-thumb.webp';
+import anime4 from '../../assets/wallpapers/anime-4.webp';
+import anime4Thumb from '../../assets/wallpapers/anime-4-thumb.webp';
+import anime5 from '../../assets/wallpapers/anime-5.webp';
+import anime5Thumb from '../../assets/wallpapers/anime-5-thumb.webp';
+import anime6 from '../../assets/wallpapers/anime-6.webp';
+import anime6Thumb from '../../assets/wallpapers/anime-6-thumb.webp';
+import anime7 from '../../assets/wallpapers/anime-7.webp';
+import anime7Thumb from '../../assets/wallpapers/anime-7-thumb.webp';
+import anime8 from '../../assets/wallpapers/anime-8.webp';
+import anime8Thumb from '../../assets/wallpapers/anime-8-thumb.webp';
+import god1 from '../../assets/wallpapers/god-1.webp';
+import god1Thumb from '../../assets/wallpapers/god-1-thumb.webp';
+import god2 from '../../assets/wallpapers/god-2.webp';
+import god2Thumb from '../../assets/wallpapers/god-2-thumb.webp';
+
+type Preset = { id: string; label: string; full: string; thumb: string };
+
+// Bundled with the extension (2560px WebP), so they work offline.
+const WALLPAPERS: Preset[] = [
+  { id: 'abstract-1', label: 'Abstract 1', full: abstract1, thumb: abstract1Thumb },
+  { id: 'abstract-2', label: 'Abstract 2', full: abstract2, thumb: abstract2Thumb },
+  { id: 'abstract-3', label: 'Abstract 3', full: abstract3, thumb: abstract3Thumb },
+  { id: 'abstract-4', label: 'Abstract 4', full: abstract4, thumb: abstract4Thumb },
+  { id: 'abstract-5', label: 'Abstract 5', full: abstract5, thumb: abstract5Thumb },
+  { id: 'anime-1', label: 'Anime 1', full: anime1, thumb: anime1Thumb },
+  { id: 'anime-2', label: 'Anime 2', full: anime2, thumb: anime2Thumb },
+  { id: 'anime-3', label: 'Anime 3', full: anime3, thumb: anime3Thumb },
+  { id: 'anime-4', label: 'Anime 4', full: anime4, thumb: anime4Thumb },
+  { id: 'anime-5', label: 'Anime 5', full: anime5, thumb: anime5Thumb },
+  { id: 'anime-6', label: 'Anime 6', full: anime6, thumb: anime6Thumb },
+  { id: 'anime-7', label: 'Anime 7', full: anime7, thumb: anime7Thumb },
+  { id: 'anime-8', label: 'Anime 8', full: anime8, thumb: anime8Thumb },
+  { id: 'god-1', label: 'God 1', full: god1, thumb: god1Thumb },
+  { id: 'god-2', label: 'God 2', full: god2, thumb: god2Thumb },
+];
 
 type BackgroundModalProps = {
   isOpen: boolean;
@@ -10,7 +61,7 @@ type BackgroundModalProps = {
 // Free-to-use Unsplash photos (Unsplash License — no attribution required),
 // hotlinked directly from Unsplash's CDN. Picked for being calm/low-contrast
 // so bookmark cards stay legible on top of them.
-const PRESET_BACKGROUNDS: Array<{ id: string; label: string; full: string; thumb: string }> = [
+const PRESET_BACKGROUNDS: Preset[] = [
   { id: 'mountain-lake', label: 'Mountain lake', full: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1600&q=80', thumb: 'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=240&q=60' },
   { id: 'forest-path', label: 'Forest path', full: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=1600&q=80', thumb: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=240&q=60' },
   { id: 'misty-mountains', label: 'Misty mountains', full: 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=1600&q=80', thumb: 'https://images.unsplash.com/photo-1447752875215-b2761acb3c5d?auto=format&fit=crop&w=240&q=60' },
@@ -65,6 +116,31 @@ export function BackgroundModal({ isOpen, onClose }: BackgroundModalProps) {
     onClose();
   };
 
+  const presetGrid = (presets: Preset[]) => (
+    <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
+      {presets.map((preset) => {
+        const isSelected = current?.type === 'image' && current.value === preset.full;
+        return (
+          <button
+            key={preset.id}
+            type="button"
+            onClick={() => {
+              setBackground({ type: 'image', value: preset.full });
+              onClose();
+            }}
+            className="aspect-square overflow-hidden rounded-control border-2 transition-transform hover:scale-105"
+            style={{ borderColor: isSelected ? 'var(--accent)' : 'var(--border)' }}
+            title={preset.label}
+            aria-label={`Use "${preset.label}" background`}
+            aria-pressed={isSelected}
+          >
+            <img src={preset.thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
     <Modal isOpen={isOpen} onClose={onClose} titleId={titleId} className="w-full max-w-2xl rounded-surface overflow-hidden">
       <div className="px-6 py-4 ui-divider-b">
@@ -74,29 +150,13 @@ export function BackgroundModal({ isOpen, onClose }: BackgroundModalProps) {
 
       <div className="px-6 py-6 space-y-4">
         <div>
-          <span className="block text-sm font-medium mb-2" style={{ color: 'var(--text-muted)' }}>Presets</span>
-          <div className="grid grid-cols-4 gap-2 sm:grid-cols-8">
-            {PRESET_BACKGROUNDS.map((preset) => {
-              const isSelected = current?.type === 'image' && current.value === preset.full;
-              return (
-                <button
-                  key={preset.id}
-                  type="button"
-                  onClick={() => {
-                    setBackground({ type: 'image', value: preset.full });
-                    onClose();
-                  }}
-                  className="aspect-square overflow-hidden rounded-control border-2 transition-transform hover:scale-105"
-                  style={{ borderColor: isSelected ? 'var(--accent)' : 'var(--border)' }}
-                  title={preset.label}
-                  aria-label={`Use "${preset.label}" background`}
-                  aria-pressed={isSelected}
-                >
-                  <img src={preset.thumb} alt="" className="h-full w-full object-cover" loading="lazy" />
-                </button>
-              );
-            })}
-          </div>
+          <span className="block text-sm font-medium mb-2" style={{ color: 'var(--text-muted)' }}>Wallpapers</span>
+          {presetGrid(WALLPAPERS)}
+        </div>
+
+        <div>
+          <span className="block text-sm font-medium mb-2" style={{ color: 'var(--text-muted)' }}>Photos</span>
+          {presetGrid(PRESET_BACKGROUNDS)}
           <p className="mt-2 text-[11px]" style={{ color: 'var(--text-muted)' }}>Free photos via Unsplash.</p>
         </div>
 

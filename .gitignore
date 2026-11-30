@@ -46,3 +46,4 @@ extension-env.d.ts
 .env
 .env*
 !.env.example
+/wallpapers/
