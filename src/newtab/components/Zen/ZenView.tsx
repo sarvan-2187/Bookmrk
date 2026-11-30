@@ -4,7 +4,6 @@ import { useStore } from '../../store/useStore';
 import { Bookmark, MAX_PINS } from '../../shared/types';
 import { cn } from '../../shared/utils';
 import { BookmarkFavicon } from '../Shared/BookmarkFavicon';
-import { IconButton } from '../Shared/ui/IconButton';
 import { MenuItem } from '../Shared/ui/Menu';
 import { ContextMenu, useContextMenu } from '../Shared/ui/ContextMenu';
 import { buildResults } from '../Search/SearchModal';
@@ -15,8 +14,9 @@ type ZenViewProps = {
 };
 
 /**
- * Zen mode: no sidebar, no boards, no toolbar — just a search bar and the (up
- * to 20) pinned bookmarks as a centered grid. Pins are bookmark ids, so they're
+ * Zen mode: no sidebar, no boards, no toolbar — just a hero clock, a search bar
+ * and the (up to 20) pinned bookmarks in a bottom dock; 1–9 open the first nine.
+ * Pins are bookmark ids, so they're
  * resolved against every page here and silently skipped if the bookmark is gone.
  */
 /** Pinned bookmarks in pin order, shared by Zen and the sidebar's pin grid. */
@@ -31,36 +31,53 @@ export function usePinnedBookmarks() {
 }
 
 export function ZenView({ isDark }: ZenViewProps) {
-  const { updateSettings } = useStore();
+  const { data, updateSettings } = useStore();
   const pinned = usePinnedBookmarks();
+  const openInNewTab = data?.settings?.openLinksInNewTab ?? false;
 
   const exitZen = () => updateSettings({ zenMode: false });
 
+  // 1–9 open the first nine pins. Skipped while typing or while a modal or
+  // menu is open, so digits still reach those.
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || !/^[1-9]$/.test(event.key)) return;
+      const target = event.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable)) return;
+      if (document.querySelector('[role="dialog"], [role="menu"]')) return;
+      const bookmark = pinned[Number(event.key) - 1];
+      if (!bookmark) return;
+      event.preventDefault();
+      window.open(bookmark.url, openInNewTab ? '_blank' : '_self');
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [pinned, openInNewTab]);
+
   return (
     <div className="relative flex h-full w-full flex-col">
-      <div className="absolute left-6 top-4 z-10">
-        <ZenClock />
-      </div>
       <div className="absolute right-4 top-4 z-10">
-        <IconButton
+        <button
+          type="button"
           onClick={exitZen}
           title="Exit Zen mode (Z)"
           aria-label="Exit Zen mode"
-          className="rounded-full"
-          // Matte like the rest of the chrome: the search bar is the one glass surface here.
+          aria-keyshortcuts="Z"
+          className="inline-flex h-10 items-center gap-2 rounded-full pl-3 pr-2 text-sm font-medium transition-opacity hover:opacity-90"
+          // Matte like the rest of the chrome: search and dock are the glass surfaces here.
           style={{ backgroundColor: 'var(--surface-raised)', color: 'var(--text)' }}
         >
-          <X className="h-5 w-5" />
-        </IconButton>
+          <X className="h-4 w-4" />
+          Exit
+          <kbd className="rounded-md px-1.5 font-mono text-[11px]" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}>Z</kbd>
+        </button>
       </div>
 
-      <div className="flex flex-1 flex-col items-center overflow-y-auto px-6 py-16 no-scrollbar">
-        {/* Spacers split the free height 8:2, so search + pins sit well below
-            center. More rows shrink the free space, drifting a full grid back
-            toward center instead of overflowing. Tune the ratio here. */}
-        <div className="grow-[8]" aria-hidden="true" />
+      {/* Bottom padding keeps the clock and search clear of the dock. */}
+      <div className={cn('flex flex-1 flex-col items-center justify-center gap-8 overflow-y-auto px-6 pt-16 no-scrollbar', pinned.length > 0 ? 'pb-40' : 'pb-16')}>
+        <ZenClock />
         <ZenSearch />
-        {pinned.length === 0 ? (
+        {pinned.length === 0 && (
           // Matte backing: bare text over a wallpaper vanished on bright photos.
           <div className="flex max-w-sm flex-col items-center gap-4 rounded-surface px-6 py-5 text-center" style={{ color: 'var(--text-muted)', backgroundColor: 'var(--surface-raised)' }}>
             <p className="text-sm">Nothing pinned yet. Right-click any bookmark and choose <span style={{ color: 'var(--text)' }}>Pin</span>.</p>
@@ -73,20 +90,37 @@ export function ZenView({ isDark }: ZenViewProps) {
               Exit Zen
             </button>
           </div>
-        ) : (
-          // flex-wrap, not an auto-fill grid: auto-fill keeps empty tracks and
-          // left-packs a partial row, so short rows sat off-center.
-          <ul className="flex w-full max-w-3xl flex-wrap justify-center gap-x-4 gap-y-6">
-            {pinned.map((bookmark) => (
-              <li key={bookmark.id} className="w-[6.5rem]">
-                <ZenTile bookmark={bookmark} isDark={isDark} />
-              </li>
-            ))}
-          </ul>
         )}
-        <div className="grow-[2]" aria-hidden="true" />
       </div>
+
+      {pinned.length > 0 && <ZenDock pinned={pinned} isDark={isDark} />}
     </div>
+  );
+}
+
+/** Pinned bookmarks in a glass dock along the bottom edge; wraps on narrow windows. */
+function ZenDock({ pinned, isDark }: { pinned: Bookmark[]; isDark: boolean }) {
+  const dockRef = useRef<HTMLUListElement | null>(null);
+  const glass = useWallpaperGlass();
+  useLiquidGlass(dockRef, glass, 4);
+
+  return (
+    <nav aria-label="Pinned bookmarks" className="pointer-events-none absolute inset-x-0 bottom-6 z-10 flex justify-center px-4">
+      <ul
+        ref={dockRef}
+        className={cn(
+          'pointer-events-auto flex max-w-full flex-wrap items-end justify-center gap-2.5 rounded-3xl px-3.5 py-2.5',
+          glass ? 'glass' : 'border [border-width:var(--border-width)]',
+        )}
+        style={glass ? undefined : { backgroundColor: 'var(--surface-raised)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-raised)' }}
+      >
+        {pinned.map((bookmark, index) => (
+          <li key={bookmark.id}>
+            <ZenTile bookmark={bookmark} isDark={isDark} shortcut={index < 9 ? String(index + 1) : undefined} />
+          </li>
+        ))}
+      </ul>
+    </nav>
   );
 }
 
@@ -94,23 +128,36 @@ export function ZenView({ isDark }: ZenViewProps) {
 // legible in both colour modes.
 const TEXT_HALO = '0 1px 14px color-mix(in srgb, var(--surface) 70%, transparent)';
 
-const formatTime = () => new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
+// No AM/PM: the hero clock reads cleaner without it, and the greeting says which half of the day it is.
+const formatTime = () => new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }).replace(/\s?[AaPp]\.?\s?[Mm]\.?$/, '');
 
-/** Current time in the user's locale (12/24h follows the browser). */
+const greeting = (hour: number) =>
+  hour < 5 ? 'Good night' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : hour < 22 ? 'Good evening' : 'Good night';
+
+/** Hero clock in the user's locale (12/24h follows the browser), with a greeting and the date. */
 function ZenClock() {
   const [time, setTime] = useState(formatTime);
 
   useEffect(() => {
     // A string, not a Date: React skips the render when nothing changed, so
-    // ticking every second costs one re-render per minute.
+    // ticking every second costs one re-render per minute. The date below
+    // rides along, since midnight is also a minute change.
     const id = setInterval(() => setTime(formatTime()), 1000);
     return () => clearInterval(id);
   }, []);
 
+  const now = new Date();
+  const date = now.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
+
   return (
-    <time className="block text-3xl font-light leading-10 tabular-nums tracking-tight select-none" style={{ color: 'var(--text)', textShadow: TEXT_HALO }}>
-      {time}
-    </time>
+    <div className="flex flex-col items-center gap-2 select-none" style={{ color: 'var(--text)', textShadow: TEXT_HALO }}>
+      <time className="block text-[clamp(4.5rem,13vw,10.5rem)] font-extralight leading-none tracking-tighter tabular-nums">
+        {time}
+      </time>
+      <p className="text-base sm:text-lg" style={{ color: 'var(--text-muted)' }}>
+        {greeting(now.getHours())} · {date}
+      </p>
+    </div>
   );
 }
 
@@ -162,7 +209,7 @@ function ZenSearch() {
   };
 
   return (
-    <form role="search" onSubmit={submit} className="relative mb-12 w-full max-w-2xl">
+    <form role="search" onSubmit={submit} className="relative w-full max-w-2xl">
       <div
         ref={barRef}
         className={cn(
@@ -234,11 +281,12 @@ function ZenSearch() {
   );
 }
 
-function ZenTile({ bookmark, isDark }: { bookmark: Bookmark; isDark: boolean }) {
+function ZenTile({ bookmark, isDark, shortcut }: { bookmark: Bookmark; isDark: boolean; shortcut?: string }) {
   const { data, blurMode, togglePin } = useStore();
   const contextMenu = useContextMenu();
   const openInNewTab = data?.settings?.openLinksInNewTab ?? false;
   const isNeoBrutalist = data?.settings?.themeMode === 'neobrutalist';
+  const label = bookmark.customLabel || bookmark.title;
 
   return (
     <>
@@ -247,16 +295,25 @@ function ZenTile({ bookmark, isDark }: { bookmark: Bookmark; isDark: boolean }) 
         onClick={() => window.open(bookmark.url, openInNewTab ? '_blank' : '_self')}
         onContextMenu={contextMenu.open}
         onKeyDown={contextMenu.openFromKeyboard}
-        aria-label={`Open ${bookmark.title}`}
+        aria-label={`Open ${label}`}
         aria-haspopup="menu"
-        title={bookmark.title}
+        aria-keyshortcuts={shortcut}
         className={cn(
-          'group flex w-full flex-col items-center gap-2 rounded-control p-2 transition-all duration-200 hover:bg-[var(--surface-hover)]',
+          'group relative flex flex-col items-center rounded-control transition-all duration-200',
           blurMode && 'blur-sm opacity-70 hover:blur-none hover:opacity-100 focus-visible:blur-none focus-visible:opacity-100'
         )}
       >
+        {/* Label pops above the dock on hover/focus, since the dock shows icons only. */}
         <span
-          className="flex h-14 w-14 items-center justify-center rounded-control border transition-transform group-hover:-translate-y-0.5 [border-width:var(--border-width)]"
+          aria-hidden="true"
+          className="pointer-events-none absolute bottom-full mb-3 flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
+          style={{ backgroundColor: 'var(--surface)', color: 'var(--text)', boxShadow: 'var(--shadow-raised)' }}
+        >
+          <span className="max-w-[12rem] truncate">{label}</span>
+          {shortcut && <kbd className="rounded px-1 font-mono text-[10px]" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}>{shortcut}</kbd>}
+        </span>
+        <span
+          className="flex h-12 w-12 items-center justify-center rounded-control border transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-110 group-focus-visible:-translate-y-1 group-focus-visible:scale-110 [border-width:var(--border-width)]"
           style={{ backgroundColor: 'var(--surface-raised)', borderColor: 'var(--border)', boxShadow: 'var(--shadow-raised)' }}
         >
           <BookmarkFavicon
@@ -268,9 +325,6 @@ function ZenTile({ bookmark, isDark }: { bookmark: Bookmark; isDark: boolean }) 
             className="h-7 w-7 text-sm"
             imageClassName="h-7 w-7"
           />
-        </span>
-        <span className="w-full truncate text-center text-xs font-medium" style={{ color: 'var(--text)', textShadow: TEXT_HALO }}>
-          {bookmark.customLabel || bookmark.title}
         </span>
       </button>
 
