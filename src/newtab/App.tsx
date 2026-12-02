@@ -15,6 +15,7 @@ import { Toaster } from './components/Sonner';
 import { ZenView } from './components/Zen/ZenView';
 import { resolveIsDark, resolveNavStyle } from './shared/utils';
 import { promptNewPage } from './shared/actions';
+import { iconColor } from './shared/icons';
 import {
   CircleCheckIcon,
   InfoIcon,
@@ -24,6 +25,15 @@ import {
 } from 'lucide-react';
 
 const ONBOARDING_STORAGE_KEY = 'bookmrk_onboarding_seen_v1';
+
+/** Progressive blur strip pinned to one scroll edge (styles: `.scroll-edge` in components.css). */
+function ScrollEdge({ side, visible }: { side: 'top' | 'bottom'; visible: boolean }) {
+  return (
+    <div className={`scroll-edge scroll-edge-${side}`} data-visible={visible} aria-hidden="true">
+      <span /><span /><span /><span />
+    </div>
+  );
+}
 
 export default function App() {
   const { initialize, isLoading, activeSidebar, blurMode, data, backgroundModalOpen, setBackgroundModalOpen, settingsModalOpen, closeSettingsModal, addToast, toggleSidebar, openSettingsModal, toggleBlurMode, prompt, closePrompt, importData, updateSettings } = useStore();
@@ -56,6 +66,23 @@ export default function App() {
   const navStyle = resolveNavStyle(data?.settings);
   const zenMode = data?.settings?.zenMode ?? false;
 
+  // Which edges of the board area have content scrolled under them; drives
+  // the progressive blur strips. A string compare keeps scroll events from
+  // re-rendering unless an edge actually flips.
+  const mainRef = useRef<HTMLElement | null>(null);
+  const [scrollEdges, setScrollEdges] = useState({ top: false, bottom: false });
+  const updateScrollEdges = () => {
+    const el = mainRef.current;
+    if (!el) return;
+    const next = { top: el.scrollTop > 0, bottom: el.scrollTop + el.clientHeight < el.scrollHeight - 1 };
+    setScrollEdges((prev) => (prev.top === next.top && prev.bottom === next.bottom ? prev : next));
+  };
+  useEffect(() => {
+    updateScrollEdges();
+    window.addEventListener('resize', updateScrollEdges);
+    return () => window.removeEventListener('resize', updateScrollEdges);
+  }, [data, zenMode, isLoading]);
+
   // Everything downstream reads these from CSS (see styles/themes.css) instead
   // of re-deriving isDark/isNeoBrutalist/... booleans per component.
   useEffect(() => {
@@ -63,6 +90,15 @@ export default function App() {
     document.documentElement.setAttribute('data-color-mode', isNeoBrutalistMode ? 'light' : isDark ? 'dark' : 'light');
     document.documentElement.setAttribute('data-font-family', data?.settings?.fontFamily ?? 'geist');
   }, [layoutMode, isDark, isNeoBrutalistMode, data?.settings?.fontFamily]);
+
+  // Icon colour: tints chrome icons only (see .ui-icon-btn rules in
+  // components.css). Unset removes the var, so icons fall back to currentColor.
+  const iconAccent = data?.settings?.iconAccent;
+  useEffect(() => {
+    const tint = iconColor(iconAccent, layoutMode === 'glass' || (!isNeoBrutalistMode && isDark));
+    if (tint) document.documentElement.style.setProperty('--icon-accent', tint);
+    else document.documentElement.style.removeProperty('--icon-accent');
+  }, [iconAccent, layoutMode, isDark, isNeoBrutalistMode]);
 
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
@@ -212,8 +248,10 @@ export default function App() {
           onOpenShortcutsHelp={() => setIsShortcutsHelpOpen(true)}
           onOpenImportFilePicker={() => importInputRef.current?.click()}
         />
-        <main className="flex-1 overflow-x-auto overflow-y-auto relative no-scrollbar">
+        <main ref={mainRef} onScroll={updateScrollEdges} className="flex-1 overflow-x-auto overflow-y-auto relative no-scrollbar">
+          <ScrollEdge side="top" visible={scrollEdges.top} />
           <PageView />
+          <ScrollEdge side="bottom" visible={scrollEdges.bottom} />
         </main>
       </div>
       </>)}

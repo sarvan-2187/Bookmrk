@@ -16,6 +16,10 @@ export type Board = {
   order: number;
   columnIndex?: number;
   accentColor?: string;
+  // Notion-style icon before the name: a key of BOARD_ICONS and a key of
+  // ICON_COLORS (shared/icons.ts). Unset => no icon.
+  icon?: string;
+  iconColor?: string;
   bookmarks: Bookmark[];
 };
 
@@ -56,6 +60,9 @@ export type Settings = {
   zenMode?: boolean;
   // Which engine Zen's search bar uses; remembered across tabs.
   zenSearchMode?: 'web' | 'bookmarks';
+  // Tint for chrome icons only (icon buttons, menu icons). A key of
+  // ICON_COLORS (shared/icons.ts); unset => icons keep the text colour.
+  iconAccent?: string;
 };
 
 export const MAX_PINS = 20;

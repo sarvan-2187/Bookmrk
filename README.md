@@ -17,10 +17,22 @@
 > Open-source, local-first visual bookmark manager. Replaces your New Tab page with a four-column canvas of boards, and runs on Chrome, Firefox and Edge from a single codebase.
 
 <p align="center">
-  <img src="docs/screenshots/v1.8-glass-theme.jpg" alt="Bookmrk's Glass theme: boards of bookmarks as panes of clear glass over a mountain lake wallpaper, with a floating navbar of page tabs" width="100%">
+  <img src="docs/screenshots/v1.9-discord-boards.jpg" alt="Bookmrk's Discord theme with the Tabs layout: seven boards of bookmarks (Work, Daily, Read later, Learn, Design inspo, Watch and listen, Shopping) as smoked-glass panes over a purple abstract wallpaper, with a floating navbar of page tabs" width="100%">
 </p>
 
-**v1.8.0** adds a Glass theme with real refraction, a floating navbar, pinned sites in the sidebar, a new logo and a favicon engine that finds real icons for sites the public services miss. See the [v1.8.0 release notes](../../releases/tag/v1.8.0).
+<p align="center"><sub>Discord theme, Tabs layout, over the bundled <b>Abstract 1</b> wallpaper. Every screenshot in this README uses a wallpaper that ships with the extension.</sub></p>
+
+### New on `main` (coming in v1.9)
+
+| | |
+|---|---|
+| 🖼️ **15 bundled wallpapers** | Ship inside the extension as 2560px WebP, so they load instantly and work offline. |
+| 🕰️ **Zen mode, redesigned** | A big centered clock, a glass search bar and your pins in a dock. Press `1`–`9` to open a pin. |
+| 🌫️ **Progressive blur** | Cards soften gradually as they scroll under the navbar instead of being cut off. |
+| 🧊 **Clearer glass** | Lighter tint and a brighter rim, so the wallpaper's colour comes through. Menus and dialogs stay solid and readable. |
+| 🏷️ **Board icons** | Right-click a board → **Add icon**: 24 icons in nine colours, Notion-style. |
+
+The current release is **v1.8.1**: Glass theme with real refraction, floating navbar, pinned sites in the sidebar and the favicon engine. See the [v1.8.0 release notes](../../releases/tag/v1.8.0).
 
 Since v1.6.0, Bookmrk is built on [Extension.js](https://extension.js.org) instead of Vite and two hand-maintained manifests. Data from 1.5.0 carries over; see [Migrating from 1.5.0](#migrating-from-150).
 
@@ -77,22 +89,26 @@ If you're changing the code, `npm run dev -- --browser=chrome` launches a browse
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/screenshots/v1.8-sidebar-pins.jpg" alt="Discord theme in dark mode with the Sidebar layout: a grid of pinned site icons above the page list, and smoked-glass boards over a lake at sunset"></td>
-    <td width="50%"><img src="docs/screenshots/v1.8-settings.jpg" alt="Settings dialog in the Glass theme with dropdowns for Theme, Color mode, Layout and Font, over a blurred page"></td>
+    <td colspan="2"><img src="docs/screenshots/v1.9-zen-dark.jpg" alt="Zen mode in the Glass theme: a large centered clock reading 11:31, the greeting 'Good morning · Wednesday, December 2', a glass search bar, and a dock of ten pinned site icons along the bottom, over a violet light-beam wallpaper"></td>
   </tr>
   <tr>
-    <td><b>Sidebar with pins.</b> Your pinned sites sit above your pages, one click from anywhere. Discord theme, dark mode.</td>
-    <td><b>Settings.</b> Theme, colour mode, layout and font as dropdowns. Opening a dialog blurs the page behind it.</td>
+    <td colspan="2"><b>Zen mode</b> (<code>z</code>). A hero clock, one search bar and a dock of your pins, nothing else. Over the <b>Abstract 4</b> wallpaper.</td>
   </tr>
   <tr>
-    <td colspan="2"><img src="docs/screenshots/v1.8-zen-mode.jpg" alt="Zen mode: a clock, a full-width glass search bar and a centered grid of pinned sites over a sunrise wallpaper"></td>
+    <td width="50%"><img src="docs/screenshots/v1.9-zen-light.jpg" alt="Zen mode in the Neumorphism theme, light mode: a dark clock on a pale grey page, with a hover label reading 'Figma 3' above the third pin in the dock"></td>
+    <td width="50%"><img src="docs/screenshots/v1.9-sidebar.jpg" alt="Discord theme in dark mode with the Sidebar layout: a grid of ten pinned site icons above the page list, and boards over a blue and pink ink-swirl wallpaper"></td>
   </tr>
   <tr>
-    <td colspan="2"><b>Zen mode</b> (<code>z</code>). Just a clock, a search bar and your pins.</td>
+    <td><b>Light mode, too.</b> Neumorphism theme. Hover a pin to see its name and its <code>1</code>–<code>9</code> shortcut.</td>
+    <td><b>Sidebar with pins.</b> Your pinned sites sit above your pages, one click from anywhere. Discord theme over <b>Abstract 5</b>.</td>
+  </tr>
+  <tr>
+    <td colspan="2"><img src="docs/screenshots/v1.9-wallpapers.jpg" alt="The Backgrounds dialog: a Wallpapers grid of fifteen bundled wallpapers above a row of eight Unsplash photos, plus fields to use an image URL or upload a file"></td>
+  </tr>
+  <tr>
+    <td colspan="2"><b>Backgrounds.</b> Fifteen bundled wallpapers, eight Unsplash photos, or your own image by URL or upload. Opening a dialog blurs the page behind it.</td>
   </tr>
 </table>
-
-The wallpapers are three of the eight backgrounds bundled with Bookmrk (Unsplash).
 
 ---
 
@@ -105,7 +121,8 @@ The wallpapers are three of the eight backgrounds bundled with Bookmrk (Unsplash
 - **Per-board bookmark limit.** Each page sets how many bookmarks show per board before a "Show more" fold.
 - **Right-click anything.** Board → add bookmark, rename, open all, delete. Bookmark → open in new tab, copy link, pin, edit, delete. `Shift+F10` does the same from the keyboard.
 - **Pins.** Pin up to 20 bookmarks from any page. In the Sidebar layout they sit as a grid of icons above your pages, one click from anywhere.
-- **Zen mode** (`z`). Hide the sidebar, navbar and boards and show just your pins as a centered icon grid, with a clock and a search bar. Stays on across new tabs until you exit.
+- **Zen mode** (`z`). Hide the sidebar, navbar and boards: just a big clock with a greeting and the date, a search bar, and your pins in a dock along the bottom. `1`–`9` open the first nine pins. Stays on across new tabs until you exit.
+- **Board icons.** Right-click a board → **Add icon** to put one of 24 icons, in nine colours, before its name.
 
 ### Capture
 
@@ -124,10 +141,11 @@ The wallpapers are three of the eight backgrounds bundled with Bookmrk (Unsplash
 - **Five themes:** Glass, Discord, Simple, NeoBrutalist, Neumorphism.
 - **Glass theme.** Boards, the navbar, the sidebar and dialogs are panes of clear glass whose edges bend the wallpaper behind them, with white text and the same look in light and dark. Real refraction needs a Chromium browser; Firefox shows a frosted version.
 - **Glass over any wallpaper.** The other themes (except NeoBrutalist) also turn their surfaces to glass when you set a background image. Opening a dialog blurs the page behind it.
+- **Progressive blur.** Boards soften gradually as they scroll under the navbar or off the bottom edge, instead of being cut by a hard line.
 - **Deep-black (AMOLED) dark mode** for Discord and Simple: a true `#000` page with cards lifted by a hairline border rather than a lighter grey fill.
 - **Colour mode:** System / Light / Dark, independent of theme.
 - **Layout:** Sidebar or Tabs, also independent of theme. Every feature is reachable in both.
-- **Backgrounds:** eight bundled Unsplash presets, or your own image URL or uploaded file.
+- **Backgrounds:** fifteen wallpapers bundled in the extension (2560px WebP, offline), eight Unsplash photos, or your own image URL or uploaded file.
 - **Nine UI fonts**, with Geist as the default, plus compact mode and optional bookmark descriptions.
 - **Settings as dropdowns** for Theme, Colour mode, Layout and Font, and a **Show branding** switch to hide the bookmrk wordmark.
 
@@ -177,6 +195,7 @@ Focus is trapped in modals and restored on close; every icon-only control has an
 | `s` | Toggle sidebar (Sidebar layout only) |
 | `x` | Toggle privacy blur |
 | `z` | Toggle Zen mode |
+| `1`–`9` | Open a pinned bookmark (Zen mode) |
 | `?` | Show shortcuts |
 | `Right-click` / `Shift + F10` | Board or bookmark actions |
 | `Esc` | Close the open modal or menu |

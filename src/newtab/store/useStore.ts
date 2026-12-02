@@ -50,6 +50,8 @@ interface AppState {
   addBoard: (pageId: string, name: string) => void;
   addBoardAt: (pageId: string, name: string, columnIndex: number) => void;
   updateBoard: (pageId: string, boardId: string, name: string, accentColor?: string) => void;
+  // null icon removes it; iconColor undefined keeps the board's current one.
+  setBoardIcon: (pageId: string, boardId: string, icon: string | null, iconColor?: string) => void;
   deleteBoard: (pageId: string, boardId: string) => void;
   moveBoardToColumn: (pageId: string, boardId: string, columnIndex: number, insertIndex?: number) => void;
 
@@ -560,6 +562,26 @@ export const useStore = create<AppState>((set, get) => {
           )
         };
       })
+    };
+
+    set({ data: newData });
+    StorageAdapter.save(newData);
+  },
+
+  setBoardIcon: (pageId, boardId, icon, iconColor) => {
+    const { data } = get();
+    if (!data) return;
+
+    const newData = {
+      ...data,
+      pages: data.pages.map(p => p.id !== pageId ? p : {
+        ...p,
+        boards: p.boards.map(b => b.id !== boardId ? b : {
+          ...b,
+          icon: icon ?? undefined,
+          iconColor: iconColor !== undefined ? iconColor : b.iconColor,
+        }),
+      }),
     };
 
     set({ data: newData });

@@ -58,7 +58,6 @@
   /* Clear glass can be bright or dark depending on the wallpaper; the pale
    * focus blue vanished on bright glass, so the ribbon gets a mid blue. */
   --wordmark-ribbon: #3b82f6;
-  --wordmark-ink: #000000;
 
   --shadow-raised: none;
   --shadow-inset: none;

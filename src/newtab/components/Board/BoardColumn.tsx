@@ -2,7 +2,9 @@ import { useSortable, SortableContext, verticalListSortingStrategy } from '@dnd-
 import { CSS } from '@dnd-kit/utilities';
 import { Board } from '../../shared/types';
 import { BookmarkTile } from '../Bookmark/BookmarkTile';
-import { Plus, Pencil, Rocket, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Rocket, SmilePlus, Trash2 } from 'lucide-react';
+import { BOARD_ICONS, iconColor, isDarkUi } from '../../shared/icons';
+import { IconPicker } from './IconPicker';
 import { useCallback, useRef, useState } from 'react';
 import { useStore } from '../../store/useStore';
 import { cn } from '../../shared/utils';
@@ -20,9 +22,14 @@ interface BoardColumnProps {
 }
 
 export function BoardColumn({ board, pageId, isOverlay }: BoardColumnProps) {
-  const { addBookmark, deleteBoard } = useStore();
+  const { addBookmark, deleteBoard, setBoardIcon } = useStore();
   const [isAddBookmarkOpen, setIsAddBookmarkOpen] = useState(false);
   const contextMenu = useContextMenu();
+  const [iconPickerAt, setIconPickerAt] = useState<{ x: number; y: number } | null>(null);
+  const iconButtonRef = useRef<HTMLButtonElement | null>(null);
+  const closeIconPicker = useCallback(() => { setIconPickerAt(null); iconButtonRef.current?.focus(); }, []);
+  const BoardIcon = board.icon ? BOARD_ICONS[board.icon] : undefined;
+  const isDark = isDarkUi();
 
   const {
     attributes,
@@ -84,6 +91,30 @@ export function BoardColumn({ board, pageId, isOverlay }: BoardColumnProps) {
           {...listeners}
         >
           <div className="flex min-w-0 items-center gap-2">
+            {/* Board icon, only when set: an invisible placeholder still took
+                its 28px and pushed every plain board's title right. Adding one
+                lives in the board's right-click menu. Swallows pointerdown:
+                the header is the drag handle. */}
+            {BoardIcon && !isOverlay && (
+              <button
+                ref={iconButtonRef}
+                type="button"
+                onPointerDown={(e) => e.stopPropagation()}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  const rect = e.currentTarget.getBoundingClientRect();
+                  setIconPickerAt((open) => (open ? null : { x: rect.left, y: rect.bottom + 6 }));
+                }}
+                aria-label={`Change icon for ${board.name}`}
+                aria-haspopup="dialog"
+                aria-expanded={!!iconPickerAt}
+                title="Change icon"
+                className="-ml-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-control hover:bg-[color-mix(in_srgb,var(--text)_10%,transparent)]"
+                style={{ color: iconColor(board.iconColor, isDark) ?? 'var(--text)' }}
+              >
+                <BoardIcon className="h-4.5 w-4.5" />
+              </button>
+            )}
             {board.accentColor && (
               <div className="w-2 h-2 shrink-0 rounded-full" style={{ backgroundColor: board.accentColor }} />
             )}
@@ -149,6 +180,17 @@ export function BoardColumn({ board, pageId, isOverlay }: BoardColumnProps) {
               Rename board
             </MenuItem>
             <MenuItem
+              icon={<SmilePlus className="h-4 w-4 shrink-0" />}
+              onClick={() => {
+                // Open under the board's title, where the icon will appear.
+                const rect = glassRef.current?.getBoundingClientRect();
+                if (rect) setIconPickerAt({ x: rect.left + 12, y: rect.top + 52 });
+                close();
+              }}
+            >
+              {BoardIcon ? 'Change icon' : 'Add icon'}
+            </MenuItem>
+            <MenuItem
               icon={<Rocket className="h-4 w-4 shrink-0" />}
               disabled={board.bookmarks.length === 0}
               onClick={() => { summonBoard(pageId, board.id); close(); }}
@@ -168,6 +210,19 @@ export function BoardColumn({ board, pageId, isOverlay }: BoardColumnProps) {
           </>
         )}
       </ContextMenu>
+
+      {iconPickerAt && (
+        <IconPicker
+          position={iconPickerAt}
+          icon={board.icon}
+          color={board.iconColor}
+          isDark={isDark}
+          onPick={(icon) => setBoardIcon(pageId, board.id, icon)}
+          onColor={(color) => setBoardIcon(pageId, board.id, board.icon ?? 'star', color)}
+          onRemove={() => { setBoardIcon(pageId, board.id, null); closeIconPicker(); }}
+          onClose={closeIconPicker}
+        />
+      )}
 
       <AddBookmarkModal
         isOpen={isAddBookmarkOpen}

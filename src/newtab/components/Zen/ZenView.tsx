@@ -63,13 +63,14 @@ export function ZenView({ isDark }: ZenViewProps) {
           title="Exit Zen mode (Z)"
           aria-label="Exit Zen mode"
           aria-keyshortcuts="Z"
-          className="inline-flex h-10 items-center gap-2 rounded-full pl-3 pr-2 text-sm font-medium transition-opacity hover:opacity-90"
+          className="inline-flex h-10 items-center gap-2 rounded-full border pl-3 pr-2 text-sm font-medium transition-opacity hover:opacity-90 [border-width:var(--border-width)]"
           // Matte like the rest of the chrome: search and dock are the glass surfaces here.
-          style={{ backgroundColor: 'var(--surface-raised)', color: 'var(--text)' }}
+          // The border keeps it visible where --surface-raised matches the page (light themes).
+          style={{ backgroundColor: 'var(--surface-raised)', borderColor: 'var(--border)', color: 'var(--text)', boxShadow: 'var(--shadow-raised)' }}
         >
           <X className="h-4 w-4" />
           Exit
-          <kbd className="rounded-md px-1.5 font-mono text-[11px]" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}>Z</kbd>
+          <kbd className="rounded-md border px-1.5 font-mono text-[11px]" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>Z</kbd>
         </button>
       </div>
 
@@ -307,10 +308,11 @@ function ZenTile({ bookmark, isDark, shortcut }: { bookmark: Bookmark; isDark: b
         <span
           aria-hidden="true"
           className="pointer-events-none absolute bottom-full mb-3 flex items-center gap-1.5 whitespace-nowrap rounded-lg px-2.5 py-1 text-xs font-medium opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-          style={{ backgroundColor: 'var(--surface)', color: 'var(--text)', boxShadow: 'var(--shadow-raised)' }}
+          // Inverted (text colour as fill) so it stands out on both light and dark pages.
+          style={{ backgroundColor: 'var(--text)', color: 'var(--surface)' }}
         >
           <span className="max-w-[12rem] truncate">{label}</span>
-          {shortcut && <kbd className="rounded px-1 font-mono text-[10px]" style={{ backgroundColor: 'var(--surface-muted)', color: 'var(--text-muted)' }}>{shortcut}</kbd>}
+          {shortcut && <kbd className="rounded border px-1 font-mono text-[10px]" style={{ borderColor: 'color-mix(in srgb, var(--surface) 45%, transparent)' }}>{shortcut}</kbd>}
         </span>
         <span
           className="flex h-12 w-12 items-center justify-center rounded-control border transition-transform duration-200 group-hover:-translate-y-1 group-hover:scale-110 group-focus-visible:-translate-y-1 group-focus-visible:scale-110 [border-width:var(--border-width)]"

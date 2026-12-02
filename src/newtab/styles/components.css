@@ -80,6 +80,16 @@
   color: var(--accent-text);
 }
 
+/* Icon colour (Settings): tints icons only, never text or filled controls.
+ * Opt-in by place, not a global svg rule, so an icon on an accent fill (a
+ * pressed toggle, a primary button) or a red Delete item is never recoloured.
+ * --icon-accent unset => currentColor, the old look. */
+.ui-icon-btn:not([aria-pressed='true']):not([aria-expanded='true']) > svg,
+.ui-menu-item:not([style*='--danger']) > svg,
+.ui-icon-tint {
+  color: var(--icon-accent, currentColor);
+}
+
 /* ------------------------------ Navbar --------------------------------- */
 /* Page tabs sit in one recessed track; the current page is the only raised
  * pill. Neutral on purpose: blue stays for actions, not location. */
@@ -219,17 +229,31 @@
  * white text drops below WCAG 4.5:1; the shadow keeps it readable.
  * Must come after the dark-mode rule above (same specificity, later wins). */
 [data-theme='glass'] .glass {
-  --glass-tint: rgba(255, 255, 255, 0.14);
-  --glass-backdrop: brightness(0.85);
-  --glass-rim: 1;
+  /* Clearer pass: a thinner tint and less dimming let the wallpaper's colour
+   * through (0.14/0.85 read as murky grey); a brighter rim defines the pane. */
+  --glass-tint: rgba(255, 255, 255, 0.08);
+  --glass-backdrop: brightness(0.95);
+  --glass-rim: 1.3;
   --text-muted: rgba(255, 255, 255, 0.82);
   background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 45%);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
+/* Dialogs hold forms and focus, so they take a denser material than resting
+ * panes: a dark tint and stronger dimming keep labels and fields legible over
+ * a bright, blurred wallpaper (the clear pane tint washed them out). Same rim
+ * and sheen, so it still reads as the same glass. */
+[data-theme='glass'] .glass[role='dialog'] {
+  --glass-tint: rgba(18, 18, 24, 0.62);
+  --glass-backdrop: brightness(0.7);
+}
+
 /* Menus and popovers can't refract (they're tiny and short-lived), so they
- * get the same material as a plain frost. */
+ * get a plain frost. Most open inside a glass bar, and a backdrop-filter
+ * nested in another one only sees that parent, not the cards behind it: the
+ * frost does nothing there. So the menu carries its own near-opaque dark
+ * fill; a 16% white tint let board text show straight through. */
 [data-theme='glass'] .ui-menu {
-  background-color: rgba(255, 255, 255, 0.16);
+  background-color: rgba(24, 24, 30, 0.98);
   backdrop-filter: blur(28px) saturate(180%) brightness(0.8);
   text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
 }
@@ -322,11 +346,37 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
 }
 
+/* Progressive blur at the board area's scroll edges: cards soften as they
+ * slide under the toolbar (or off the bottom) instead of being cut by a hard
+ * line. Stacked layers, each blurring harder but masked to a thinner band
+ * nearer the edge, approximate a blur radius that ramps up toward the edge.
+ * Sticky and zero-height in flow, so they never shift layout; shown only
+ * while there is content scrolled under that edge. */
+.scroll-edge {
+  position: sticky;
+  left: 0;
+  z-index: 20;
+  height: 4.5rem;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 200ms ease;
+}
+.scroll-edge[data-visible='true'] { opacity: 1; }
+.scroll-edge-top { top: 0; margin-bottom: -4.5rem; --edge-dir: to top; }
+.scroll-edge-bottom { bottom: 0; margin-top: -4.5rem; --edge-dir: to bottom; }
+.scroll-edge > span { position: absolute; inset: 0; }
+/* Masks run from transparent (inner side) to opaque (the edge). */
+.scroll-edge > span:nth-child(1) { backdrop-filter: blur(1px); mask: linear-gradient(var(--edge-dir), transparent 0%, #000 50%); }
+.scroll-edge > span:nth-child(2) { backdrop-filter: blur(3px); mask: linear-gradient(var(--edge-dir), transparent 25%, #000 75%); }
+.scroll-edge > span:nth-child(3) { backdrop-filter: blur(6px); mask: linear-gradient(var(--edge-dir), transparent 50%, #000 100%); }
+.scroll-edge > span:nth-child(4) { backdrop-filter: blur(12px); mask: linear-gradient(var(--edge-dir), transparent 75%, #000 100%); }
+
 @media (prefers-reduced-transparency: reduce) {
   .glass {
     backdrop-filter: none !important;
     --glass-tint: var(--surface);
   }
+  .scroll-edge { display: none; }
 }
 
 /* -------------------------------- Menu --------------------------------- */

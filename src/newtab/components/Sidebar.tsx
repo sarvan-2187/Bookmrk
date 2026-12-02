@@ -15,17 +15,13 @@ import { usePinnedBookmarks } from './Zen/ZenView';
  * every page, the same pins Zen mode shows. */
 function SidebarPins() {
   const pinned = usePinnedBookmarks();
+  // Nothing pinned => nothing at all; no instructional placeholder.
+  if (!pinned.length) return null;
   return (
     <section aria-label="Pinned" className="mb-5 px-3">
-      {pinned.length ? (
-        <div className="grid grid-cols-4 gap-1">
-          {pinned.map((bookmark) => <SidebarPin key={bookmark.id} bookmark={bookmark} />)}
-        </div>
-      ) : (
-        <p className="px-2 text-xs leading-5" style={{ color: 'var(--text-muted)' }}>
-          Right-click a bookmark and choose <span style={{ color: 'var(--text)' }}>Pin</span> to keep it up here.
-        </p>
-      )}
+      <div className="grid grid-cols-4 gap-1">
+        {pinned.map((bookmark) => <SidebarPin key={bookmark.id} bookmark={bookmark} />)}
+      </div>
     </section>
   );
 }

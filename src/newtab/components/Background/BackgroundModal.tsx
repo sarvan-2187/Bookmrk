@@ -82,7 +82,10 @@ export function BackgroundModal({ isOpen, onClose }: BackgroundModalProps) {
 
   useEffect(() => {
     if (!isOpen) return;
-    if (current?.type === 'image') {
+    // Prefill only a URL the user typed: a built-in wallpaper's internal
+    // /assets path (or a preset's long CDN URL) isn't something to edit.
+    const isPreset = [...WALLPAPERS, ...PRESET_BACKGROUNDS].some((p) => p.full === current?.value);
+    if (current?.type === 'image' && !isPreset) {
       setUrl(current.value);
     } else {
       setUrl('');
