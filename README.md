@@ -22,17 +22,15 @@
 
 <p align="center"><sub>Discord theme, Tabs layout, over the bundled <b>Abstract 1</b> wallpaper. Every screenshot in this README uses a wallpaper that ships with the extension.</sub></p>
 
-### New on `main` (coming in v1.9)
+### New in v1.9.0
 
-| | |
-|---|---|
-| 🖼️ **15 bundled wallpapers** | Ship inside the extension as 2560px WebP, so they load instantly and work offline. |
-| 🕰️ **Zen mode, redesigned** | A big centered clock, a glass search bar and your pins in a dock. Press `1`–`9` to open a pin. |
-| 🌫️ **Progressive blur** | Cards soften gradually as they scroll under the navbar instead of being cut off. |
-| 🧊 **Clearer glass** | Lighter tint and a brighter rim, so the wallpaper's colour comes through. Menus and dialogs stay solid and readable. |
-| 🏷️ **Board icons** | Right-click a board → **Add icon**: 24 icons in nine colours, Notion-style. |
+- **15 bundled wallpapers.** They ship inside the extension as 2560px WebP, so they load instantly and work offline.
+- **Zen mode, redesigned.** A big centered clock, a glass search bar and your pins in a dock. Press `1`–`9` to open a pin.
+- **Progressive blur.** Cards soften gradually as they scroll under the navbar instead of being cut off.
+- **Clearer glass.** A lighter tint and a brighter rim let the wallpaper's colour come through. Menus and dialogs stay solid and readable.
+- **Board icons.** Right-click a board, then **Add icon**: 24 icons in nine colours, Notion-style.
 
-The current release is **v1.8.1**: Glass theme with real refraction, floating navbar, pinned sites in the sidebar and the favicon engine. See the [v1.8.0 release notes](../../releases/tag/v1.8.0).
+See the [v1.9.0 release notes](../../releases/tag/v1.9.0). v1.8 brought the Glass theme with real refraction, the floating navbar, pinned sites in the sidebar and the favicon engine.
 
 Since v1.6.0, Bookmrk is built on [Extension.js](https://extension.js.org) instead of Vite and two hand-maintained manifests. Data from 1.5.0 carries over; see [Migrating from 1.5.0](#migrating-from-150).
 
@@ -53,7 +51,7 @@ Since v1.6.0, Bookmrk is built on [Extension.js](https://extension.js.org) inste
 
 ## Install
 
-Grab the ZIP for your browser from the [**Releases**](../../releases/latest) page — `Bookmrk-v1.8.1-chromium.zip`, `Bookmrk-v1.8.1-firefox.zip` or `Bookmrk-v1.8.1-edge.zip` — and extract it somewhere you'll keep (the browser loads it from that folder, so deleting it uninstalls the extension).
+Grab the ZIP for your browser from the [**Releases**](../../releases/latest) page — `Bookmrk-v1.9.0-chromium.zip`, `Bookmrk-v1.9.0-firefox.zip` or `Bookmrk-v1.9.0-edge.zip` — and extract it somewhere you'll keep (the browser loads it from that folder, so deleting it uninstalls the extension).
 
 ### Chrome / Edge
 
@@ -225,7 +223,7 @@ Note that exports deliberately omit the background image to keep the file small;
 |---|---|---|
 | **Drag Mode** | Global toggle that had to be on to drag, and blocked ~8 other actions while active | **Removed.** Drag any time from a board header or a bookmark's favicon grip |
 | **Board settings modal** | Modal with rename / summon / delete + confirm checkbox | **Removed.** Those actions are on the board's right-click menu; delete is undoable instead of confirmed |
-| **Per-card action buttons** | `⋯` on every board header, `⋯`+🗑 on every bookmark row | **Removed.** Right-click (or `Shift+F10`) instead |
+| **Per-card action buttons** | `⋯` on every board header, `⋯` and a delete button on every bookmark row | **Removed.** Right-click (or `Shift+F10`) instead |
 | **Toolbar** | 9 icon buttons | **4** — Search, Quick Save, Pages, ⋯ More. The rest moved into ⋯ and the command palette |
 | **Theme picker button** | Palette button in the toolbar | **Removed** — theme lives in Settings → Appearance and in the palette |
 | **Layout follows theme** | Discord got a sidebar; the other three got tabs, and Export/Import JSON were unreachable outside Discord | **Layout is its own setting** (`navStyle`), independent of theme. Every action is reachable in both layouts |
