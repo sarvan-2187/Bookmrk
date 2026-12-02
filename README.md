@@ -29,6 +29,7 @@
 - **Progressive blur.** Cards soften gradually as they scroll under the navbar instead of being cut off.
 - **Clearer glass.** A lighter tint and a brighter rim let the wallpaper's colour come through. Menus and dialogs stay solid and readable.
 - **Board icons.** Right-click a board, then **Add icon**: 24 icons in nine colours, Notion-style.
+- **Settings, redesigned.** One pane that applies instantly, theme preview tiles, and an icon colour that tints icons only.
 
 See the [v1.9.0 release notes](../../releases/tag/v1.9.0). v1.8 brought the Glass theme with real refraction, the floating navbar, pinned sites in the sidebar and the favicon engine.
 
@@ -145,7 +146,7 @@ If you're changing the code, `npm run dev -- --browser=chrome` launches a browse
 - **Layout:** Sidebar or Tabs, also independent of theme. Every feature is reachable in both.
 - **Backgrounds:** fifteen wallpapers bundled in the extension (2560px WebP, offline), eight Unsplash photos, or your own image URL or uploaded file.
 - **Nine UI fonts**, with Geist as the default, plus compact mode and optional bookmark descriptions.
-- **Settings as dropdowns** for Theme, Colour mode, Layout and Font, and a **Show branding** switch to hide the bookmrk wordmark.
+- **One-pane Settings** that apply instantly: theme preview tiles, an **icon colour** (nine tints for icons only; buttons and switches keep their colour), colour mode, page layout, font, and bookmark rows as Detailed / Simple / Compact.
 
 ### Icons
 
@@ -165,14 +166,13 @@ Found icons are re-encoded as small PNGs and cached locally for 7 days (misses a
 - **Privacy blur** (`x`) blurs every bookmark until you hover one — for screen sharing.
 - **Local-first.** Everything lives in `chrome.storage.local`. No account, no telemetry, no sync.
 
-  Bookmrk makes exactly five kinds of outbound request, all of them a direct consequence of something you did:
+  Bookmrk makes exactly four kinds of outbound request, all of them a direct consequence of something you did:
 
   | Request | When |
   |---|---|
   | `google.com/s2/favicons`, then `icons.duckduckgo.com` | Finding a bookmark's icon. Only the domain is sent, never the full URL. Results are cached for 7 days |
   | The bookmarked page itself | On add, read once to scrape its `og:description` (`store/useStore.ts`). Also when neither service has an icon, to read the icon the page declares, without cookies |
   | Your background image URL | If you set an image background (uploads are stored locally as data URLs) |
-  | `ntfy.sh/bookmrk-help-v1` | Only when you submit the Settings → Support form |
   | Google Fonts, Fontshare, cdnfonts | Loading the UI fonts when the New Tab page opens |
 
 ### Accessibility

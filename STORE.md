@@ -10,10 +10,8 @@ Last updated: 2026-09-14 · Version: 1.6.0 (unreleased)
 
 ## Before you submit
 
-Two items need a human decision — see [Privacy and data use](#privacy-and-data-use) for detail:
-
-1. **The Firefox data-collection declaration is currently inaccurate.** `src/manifest.json` declares `data_collection_permissions.required: ["none"]`, but Settings → Support POSTs a user-supplied email address and message to `ntfy.sh`. Either amend the declaration or drop the form.
-2. **Screenshots don't exist yet.** Every store requires at least one.
+1. **Screenshots.** Every store requires at least one 1280×800; the README's `docs/screenshots/v1.9-*.jpg` set is a good source.
+2. **Chrome Web Store privacy tab.** The help form that sent an email address is gone (v1.9.0), so uncheck "Personally identifiable information" there. The Firefox `"required": ["none"]` declaration is now accurate as-is.
 
 ---
 
@@ -39,29 +37,18 @@ Your data stays on your machine. There's no account, no sync server and no track
 
 **Bookmrk has no account system, no analytics, no telemetry and no sync server.** All bookmarks, boards, pages and settings are stored locally via the `storage` permission and never leave the device on their own.
 
-It makes four kinds of outbound request, each a direct consequence of a user action:
+It makes three kinds of outbound request, each a direct consequence of a user action:
 
 | Request | Trigger | Data sent |
 |---|---|---|
 | `https://www.google.com/s2/favicons` | Displaying a bookmark's icon | The bookmarked site's hostname |
 | The bookmarked page itself | Adding a bookmark — fetched once to read its `og:description` | Nothing beyond a normal page request |
 | A background image URL | Only if the user sets an image background by URL. Uploaded images are stored locally as data URLs and are never transmitted | Nothing beyond the image request |
-| `https://ntfy.sh/bookmrk-help-v1` | **Only** when the user fills in and submits Settings → Support | The email address and message the user typed |
+### Firefox data-collection declaration
 
-### ⚠ Firefox declaration mismatch
+`src/manifest.json` declares `"data_collection_permissions": { "required": ["none"] }`. That is accurate: since v1.9.0 the Settings help form (which sent an email address to `ntfy.sh`) is removed, and **Send feedback** only opens GitHub issues in a new tab.
 
-`src/manifest.json` currently declares:
-
-```json
-"data_collection_permissions": { "required": ["none"] }
-```
-
-That is accurate for everything except the support form, which transmits a user-entered email address — `personallyIdentifyingInfo` under Mozilla's taxonomy. `"none"` means *no* collection and cannot be combined with other values, so pick one before submitting to AMO:
-
-- **Keep the form** → change the declaration to `"optional": ["personallyIdentifyingInfo"]` (it is optional: nothing is sent unless the user submits it), update this section, and publish a privacy policy URL.
-- **Drop the form** → remove the Support tab from `src/newtab/components/Settings/SettingsModal.tsx`, and `"required": ["none"]` becomes correct as-is.
-
-- **Privacy policy URL:** https://github.com/sarvan-2187/Bookmrk/blob/main/PRIVACY.md (form kept; Chrome privacy tab declares "Personally identifiable information" — the support email).
+- **Privacy policy URL:** https://github.com/sarvan-2187/Bookmrk/blob/main/PRIVACY.md. In the Chrome Web Store privacy tab, declare no personal data collected.
 
 ---
 

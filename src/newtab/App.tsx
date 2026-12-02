@@ -290,7 +290,11 @@ export default function App() {
         onOpenImportFilePicker={() => importInputRef.current?.click()}
       />
       <ShortcutsHelpModal isOpen={isShortcutsHelpOpen} onClose={() => setIsShortcutsHelpOpen(false)} />
-      <SettingsModal isOpen={settingsModalOpen} onClose={closeSettingsModal} />
+      <SettingsModal
+        isOpen={settingsModalOpen}
+        onClose={closeSettingsModal}
+        onOpenShortcuts={() => { closeSettingsModal(); setIsShortcutsHelpOpen(true); }}
+      />
       <OnboardingModal isOpen={showOnboarding} onClose={closeOnboarding} />
       {/* One prompt for the whole app (new page / new board / rename), raised
           from the store so the palette and every surface share the same flow. */}

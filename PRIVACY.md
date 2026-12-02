@@ -1,6 +1,6 @@
 # Bookmrk Privacy Policy
 
-Last updated: 18 November 2026
+Last updated: 2 December 2026
 
 Bookmrk is an open-source browser extension that replaces your New Tab page with a bookmark manager. It has no account system, no analytics, no telemetry, no advertising and no sync server.
 
@@ -10,15 +10,11 @@ Your pages, boards, bookmarks, tags and settings are stored only in your browser
 
 If you use "Import Chrome bookmarks", Bookmrk reads your browser bookmarks once, on that click, and copies them into local storage. It never changes or deletes your browser bookmarks.
 
-## The one thing that sends personal data: the Support form
+## Personal data
 
-Settings → Support lets you send a help request. **Only when you fill it in and press send**, the email address and message you typed, plus a timestamp, are posted to the notification service [ntfy.sh](https://ntfy.sh) so the developer can read and reply. Nothing is sent if you never use the form.
+Bookmrk collects no personal data. Since v1.9.0 there is no in-app help form: **Send feedback** in Settings just opens the project's GitHub issues page in a new tab, and anything you post there is handled by GitHub under its own privacy policy.
 
-- Used only to answer your request. Never sold, shared for advertising, or used for anything else.
-- ntfy.sh is a third-party public relay with its own [privacy policy](https://ntfy.sh/docs/privacy/). Don't put anything in the message you would not want a third-party service to handle.
-- To have a request deleted, open an issue at https://github.com/sarvan-2187/Bookmrk/issues.
-
-## Other network requests
+## Network requests
 
 These happen as a direct result of what you do. They carry no personal data beyond what any web request carries (your IP address, as seen by that server):
 
